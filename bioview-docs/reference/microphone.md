@@ -1,163 +1,109 @@
-# Microphone
+# Microphone backend
 
-Host audio input, through PortAudio (`sounddevice`). One row per captured
-channel at the negotiated sample rate, emitted through the same display path as
-every other device — which is also the save path — so speech lands in the
-`.bvr` sample-aligned with the RF and physiological rows recorded beside it.
-
-There is no sidecar `.wav` and nothing to line up afterwards. That is the point:
-an audio file written on its own clock has to be aligned against the rest of the
-session, and the alignment is exactly what a speech experiment needs to be sure
-of.
+`MicrophoneBackend` opens the input through PortAudio using `sounddevice`. The acquisition worker delivers one row per channel to both the recording and display queues at the negotiated rate. See [microphone setup](../guide/devices/microphone.md) for selecting and checking an input.
 
 ## Configuration
 
-```json
-"MIC": {
-  "type": "MICROPHONE",
-  "samp_rate": 16000,
-  "channels": 1,
-  "device": "default",
-  "gain": 1.0,
-  "labels": ["Audio"]
-}
-```
-
-| Key | Default | Meaning |
-| --- | --- | --- |
-| `samp_rate` | `16000` | Requested rate, in Hz. Also the recorded rate — see below. |
-| `channels` | `1` | A **count**, not the enable mask BIOPAC uses. A sound card's inputs are not individually selectable. |
-| `device` | `"default"` | Which host input to open. See below. |
-| `blocksize` | `0` | Frames per callback. `0` picks a tenth of a second. Capped at 100 ms either way. |
-| `gain` | `1.0` | Applied to each chunk on the way out. Adjustable while streaming. |
-| `labels` | — | Per-channel names; defaults to `Audio`, or `Audio1`…`AudioN` for more than one. |
-| `disp_ds`, `save_ds` | `1` | Present for parity. Audio is emitted at full rate. |
-
-A `channels` value written as a BIOPAC-style mask (`[1, 1, 0, 0]`) is accepted
-and read as its number of set entries, so a block copied from a BIOPAC config
-still loads.
+Keys and defaults are in the [configuration reference](configuration.md#microphone-microphone).
+`channels` is a count, not BIOPAC's input-enable mask. Audio is saved and sent
+for display at the negotiated rate; it has no `save_downsample_factor` or
+`display_downsample_factor`.
 
 ## Naming the input
 
-`device` accepts, in this order:
+`device` accepts:
 
-* `"default"` or omitted — the host's default input.
-* an integer — a PortAudio device index.
-* a discovery key — the sanitized name BioView lists (`Headset_Microphone_USB`).
-* any case-insensitive substring of the host's own device name (`"headset"`).
+* `"default"` or an omitted value: the host's default input;
+* an integer: a PortAudio input index;
+* a discovery key: the sanitized name shown by BioView, such as `Headset_Microphone_USB`;
+* a case-insensitive substring of the host's input name, such as `"headset"`.
 
-Host names carry punctuation and vendor strings ("Microphone (Realtek(R)
-Audio)"), so discovery reduces them to alphanumerics, underscores and hyphens.
-Two host APIs exposing one physical input produce the same name twice; the
-second is suffixed with its index so every key stays addressable.
+Discovery replaces punctuation with underscores. If sanitized keys collide,
+the later key gets an index suffix. Explicitly named inputs are used as requested;
+if they will not open, the error names that input rather than substituting another.
 
-### Loopbacks are never chosen automatically
+### When there is no default input
 
-Windows enumerates loopback inputs — "Stereo Mix", "What U Hear" — alongside
-real microphones. A loopback records what the machine is *playing*, which during
-a routine is the instruction audio and not the participant, and nothing about
-the recording says so until it is opened.
+The fallback checks non-loopback candidates by opening a stream. It chooses the
+first usable input and logs which one it chose. If none opens, the error lists
+the rejected inputs and the available names.
 
-When there is no host default, the fallback deliberately skips them and warns
-which input it took instead. A config that names one by hand is honoured: the
-backend has no way to know that was not deliberate.
+Loopbacks such as **Stereo Mix** and **What U Hear** record the computer's output,
+which may include participant instructions. The fallback excludes them by name.
+An operating-system default or an explicitly selected device is still respected,
+so check your input and preview it before recording.
 
-### An input that will not open is not chosen
+## Silence detection
 
-Enumerating is not the same as working. A Realtek front-panel jack appears in
-the device list whether or not anything is plugged into it, and an unpopulated
-one refuses every open with `Invalid device`. Taking it because it came first in
-enumeration order failed the whole device group at Connect while a working input
-sat further down the list.
+After five seconds of digital silence, the backend logs a warning once per
+streaming run. The stream may be healthy while the input is muted, unplugged,
+or set to zero gain. A genuinely quiet input can also produce silence.
+The backend reports when a signal returns.
 
-When there is no host default, each non-loopback candidate is probed by opening
-it before it is chosen. If none of them opens, the error names the ones that
-were rejected and why, and lists every input that could be named instead --
-including the loopbacks, which are still never chosen automatically but can be
-asked for by name.
+## Negotiating the sample rate
 
-A device named explicitly is *not* second-guessed. That is the operator's
-decision, and the error PortAudio raises at Connect names it.
+The backend first tries the requested rate. If the input cannot open at that
+rate, it tries the device's native rate, then 48, 44.1, 32, 22.05, 16, 11.025,
+and 8 kHz. A fallback is reported in the log. Samples are captured at the
+negotiated rate without resampling.
 
-## Silence is reported
+Rate negotiation runs in the parent process so the advertised sources already
+carry the correct `display_rate`. That same rate is used in the recording
+metadata. A 44.1 kHz capture after a 16 kHz request therefore reads back with
+the correct time axis.
 
-A muted, unplugged or zero-gain input opens cleanly, streams chunks on time and
-plots a perfectly flat line -- which is also what a working input in a quiet
-room looks like. After five seconds of digital silence the backend says so, once
-per streaming run, and says explicitly that the stream itself is healthy so the
-search goes to the operating system's sound settings rather than to BioView. The
-warning is withdrawn as soon as any signal arrives.
+??? note "Why the probe opens a stream"
 
-## Sample rate is negotiated, not demanded
+    A format check can succeed while opening the input fails. Earlier Windows
+    observations on a Realtek device found both a FrontMic input that passed
+    `check_input_settings` but would not open and a Stereo Mix input with the
+    opposite result. These are host-specific observations, not a guarantee
+    about every device. BioView therefore tests candidate settings by briefly
+    opening and closing an input stream.
 
-Windows' MME host API commonly offers a device only at its native rate, so a
-perfectly reasonable 16 kHz request is refused outright. Rather than fail the
-session, the backend probes for a rate the input does support — the device's own
-native rate first, then 48/44.1/32/22.05/16/11.025/8 kHz — warns which it took,
-and captures at that.
+??? note "Why BioView keeps the negotiated rate"
 
-**The probe opens the stream; it does not ask.** `sd.check_input_settings` asks
-the host API about a *format*, and under WDM-KS that answer says nothing about
-the *device*. Measured on a Realtek machine:
+    Resampling across chunks requires persistent filter state to avoid boundary
+    artifacts. Keeping the negotiated rate preserves the captured samples and
+    avoids that extra processing in the acquisition path. The Viewer can
+    resample a processed copy later.
 
-| Input | Settings | `check_input_settings` | `Pa_OpenStream` |
-| --- | --- | --- | --- |
-| FrontMic | 1ch @ 44.1 kHz | OK | **Invalid device** |
-| Stereo Mix | 1ch @ 44.1 kHz | refused | **opens** |
+## Timing
 
-Wrong in both directions, so the negotiated rate was one the device would refuse
-and the chosen input was one that could never be opened. Each candidate rate is
-now tried by opening a stream and closing it again -- a few milliseconds, run a
-handful of times at configuration time.
+PortAudio's `inputBufferAdcTime` timestamps the first sample in a callback buffer
+on the stream clock. BioView compares it with `currentTime` to estimate capture
+delay, then subtracts that delay from the host timestamp. If the host leaves
+those values unset, it uses the buffer duration and reported input latency.
 
-**Resampling was considered and rejected.** A per-chunk resample rings at every
-chunk boundary, and carrying polyphase state across chunks is a lot of machinery
-whose only purpose is to make the recording *less* faithful than the one the
-hardware would have given.
+This places audio on the recording's time axis without treating callback arrival
+as capture time. Accuracy depends on the host's timestamps and latency estimate;
+it does not imply a shared clock with the other devices.
 
-The negotiated rate is carried on each `DataSource` as `disp_freq`, which is
-what the `.bvr` header records, so a file captured at 44.1 kHz after a 16 kHz
-request still reads back on the right timebase.
+## Capture and loss
 
-Negotiation runs in the **parent** process, during construction. `GET_DATA_SOURCES`
-is answered out of the parent, so a rate settled on inside the device subprocess
-would leave the advertised `disp_freq` — the recording's timebase — stale.
+The PortAudio stream opens at Start and closes at Stop. Its callback copies
+frames and the capture timestamp into a bounded queue. The acquisition worker
+then handles conversion, gain, silence detection, and save/display delivery.
 
-## Capture
+Host overflows and chunks lost before conversion are logged together, with
+rate-limited warnings. These losses happen before the emitted-sample counter
+advances, so they are not reliably represented by sample-index gaps. Check the
+capture-loss warnings when assessing timing or completeness.
 
-Capture is PortAudio's callback, not its blocking read: the blocking API is not
-implemented on every Windows host API (WDM-KS refuses it outright), and the
-callback path is the one that works everywhere.
+If a converted chunk is dropped by the save queue, its sample indices have
+already been counted. The writer can detect that loss as a gap. See
+[the streaming path](../architecture/streaming.md#bounded-queues-and-drop-policy).
 
-The callback runs on PortAudio's own high-priority thread, so it does nothing
-but copy the frames into a bounded queue. All conversion, gain and queueing
-happens on the acquisition worker, where a slow consumer costs a dropped chunk
-rather than stalling the audio device itself. Both loss counters — host
-overflows and chunks dropped before conversion — are reported together, rate
-limited, as a warning: either means the recording is short by that much and is
-no longer sample-aligned with the rest of the session.
+## Display cost
 
-The PortAudio stream is opened at Connect and **stopped**, not closed, at Stop.
-Start/Stop is pressed many times in a session and reopening the device each time
-is both slow and a chance for another application to take it in between. What
-the stream captured before Start is discarded, so the recording is not offset
-against the devices starting alongside it.
-
-## Cost on the plots
-
-Every captured sample is emitted: saving is fed from the display stream, so
-decimating for display would decimate the recording too. A 44.1 kHz input
-therefore feeds the plot at 44.1 kHz, which is two orders of magnitude faster
-than BIOPAC. It is fine on its own and worth watching if it shares a window with
-sixteen RF sources — plot fewer of them, not fewer audio samples.
+All captured samples enter the display path. A 44.1 kHz input sends more samples
+than a typical 1 kHz physiological stream. If GUI rendering falls behind, try
+fewer visible plots or a shorter display window. Hiding a plot does not reduce
+the audio capture rate or the saved samples.
 
 ## Availability
 
-The backend registry probes PortAudio at import and reports the reason if it
-cannot be reached, so a missing `sounddevice` reads as "backend not available"
-rather than failing at Connect inside a device subprocess.
-
-A group is available as soon as the machine has any input at all. Like BIOPAC
-and unlike the USRP, the `hardware` keys here are user-chosen labels rather than
-the names discovery reports — a host input is named by the operating system, and
-a configuration is usually written before anyone has seen that name.
+The registry checks that PortAudio can enumerate devices and reports a reason
+when the backend is unavailable. A group is available when the host has an
+input. As with BIOPAC, `hardware` entry names are user-chosen labels; the
+`device` setting selects the operating-system input.

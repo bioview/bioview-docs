@@ -1,44 +1,41 @@
-# BIOPAC
+# BIOPAC backend
 
-BioView acquires from BIOPAC MP36, MP150 and MP160 units through the
-`BIOPACBackend` server backend. Two constraints come with it:
+`BIOPACBackend` reads enabled analog channels through BIOPAC's Windows Hardware API. Install the vendor API on the acquisition computer and set `mpdev_path` if the server cannot locate `mpdev.dll`. See [BIOPAC setup](../guide/devices/biopac.md) for model and connection settings.
 
-* You must have a legally purchased copy of the **BIOPAC Hardware API (BHAPI)**.
-  BioView will never ship those files — they are BIOPAC Inc.'s property.
-* BHAPI is Windows-only, so BIOPAC support is Windows-only even though the rest
-  of BioView is not.
+## Sources
 
-## Prerequisites
-
-* A compatible MP unit.
-* Windows.
-* `mpdev.dll`, discoverable in the working folder, on `$PATH`, on the OS install
-  drive, or at an explicit `mpdev_path` in the configuration.
-
-## Configuration
-
-```json
-"BIOPAC": {
-  "type": "BIOPAC",
-  "model": "MP36",
-  "samp_rate": 1000,
-  "channels": [1, 1, 0, 0],
-  "hardware": {
-    "BIOPAC_MP36": { "channels": [1, 1, 0, 0], "labels": ["ECG", "Resp"] }
-  }
-}
-```
-
-See [Configuration files](configuration.md) for every key. Sources are named
-`<group>: <label>` — `BIOPAC: ECG` for the above.
-
-Only *enabled* channels produce sources, and mpdev packs one value per enabled
-channel into the sample buffer. The number of acquired columns is therefore the
-number of set entries in the mask, not the length of the mask.
+Sources are named `<group>: <label>`. Only *enabled* channels produce sources, and
+mpdev packs one value per enabled channel into the sample buffer, so the number of
+acquired columns is the number of set entries in the mask, not its length.
 
 Every acquired sample reaches the display, so the **display rate is the sample
-rate**; `disp_ds` only sets the acquisition chunk size, capped at 100 ms of data
-so a low `disp_ds` at a high sample rate cannot make the plot lag by a second.
+rate**; `display_downsample_factor` only sets the acquisition chunk size, capped at
+100 ms of data so a low factor at a high sample rate cannot make the plot lag by a
+second.
+
+One server runs one BIOPAC group. mpdev drives one unit per process, and two groups
+sharing it have not been tested, so a second BIOPAC group is refused when it
+connects, naming the one already connected.
+
+## Timing
+
+With the daemon running, the MP unit's own clock paces the samples, so sample
+*n* is stamped *offset + n / fs* on the host's clock. A read can reach the host
+late but never early, so the offset is the smallest *arrival − samples read / fs*
+seen so far; a read that stalls behind a busy host therefore moves no stamps. The
+offset may rise by at most 100 µs per second, which follows a unit whose crystal
+runs slower than the host's. When polling, each chunk is stamped with the host's
+clock when it arrives, less the chunk's own length. Either way, whatever the unit
+and the acquisition daemon add before a chunk arrives is not seen. To measure it,
+record a train of pulses that reaches a BIOPAC input and another device at the
+same instant, then:
+
+```
+poetry run python tools/edge_lag.py session.bvr "RF: Tx1Rx1" "BIOPAC: Ch1"
+```
+
+A steady lag is latency; set it as `latency_s` and every later stamp is moved
+earlier by that much.
 
 ## Acquisition: daemon versus polling
 
@@ -55,15 +52,19 @@ acquisition.
 
 **`getMostRecentSample` — per-sample polling (fallback).** Used only when the
 DLL does not export `receiveMPData` or the daemon will not start. It returns
-whatever value the device happens to be holding, so it neither paces itself nor
-guarantees distinct consecutive samples: the Python loop has to hit the sample
-rate on its own, and at 1 kHz a loop plus a driver round-trip per sample often
-cannot.
+the device's current value, without pacing the caller or guaranteeing a new
+sample on each call. The Python loop must therefore sustain the requested
+sampling rate despite the overhead of one driver call per sample, which can be
+limiting at 1 kHz.
 
-Falling short does not look like dropped data — it looks like a plot that
-scrolls slowly, because the samples that do arrive are stretched across an
-x-axis drawn from the *nominal* rate. BioView measures the achieved rate in the
-polling path and warns when it drifts too far behind real time.
+Both paths read doubles from `mpdev` and convert each chunk to float32 as it is
+built, so display frames and recorded rows are float32. Float32 keeps about seven
+significant digits, at least the resolution of the units' 16- and 24-bit converters.
+
+A polling rate below the configured value does not necessarily produce explicit
+gaps. Instead, samples are displayed against the nominal rate, which can make
+the trace advance more slowly than real time. BioView measures the achieved
+polling rate and reports excessive deviation from the requested rate.
 
 ## BHAPI reference
 
@@ -82,10 +83,25 @@ polling path and warns when it drifts too far behind real time.
 int connectMPDev(int deviceCode, int connectionType, const char* portName);
 ```
 
-* **Device codes** — `103` MP36/MP36R, `150` MP150, `160` MP160.
-* **Connection types** — `10` USB (auto-detect), `20` Ethernet/UDP (MP150/160).
-* **Port** — `"auto"`, a COM port such as `"COM3"`, or a UDP address such as
-  `"169.254.111.111"`.
+Each model is described once, with the connections it supports:
+
+| Model | Device code | Connections | Confirmed on a unit |
+| --- | --- | --- | --- |
+| MP36 / MP36R | `103` | USB (`10`) | yes |
+| MP150 | `101` | Ethernet (`11`) | no |
+| MP160 | `101` | Ethernet (`11`) | no |
+
+`connection_type` defaults to the model's first connection, and one the model
+does not support is refused when the group connects, naming what it does
+support; so is a model BioView does not know. The settings panel offers only
+the model's connections. A unit on Ethernet cannot be listed by USB discovery,
+so its group is left for connecting to find, with `port` on `"auto"`.
+
+The MP150 and MP160 codes have not been seen to work on a unit. Connecting one
+logs a warning, and if it does not connect, `device_code` and `connection_type`
+can be set directly from the `MPTYPE` and `MPCOMTYPE` values in BIOPAC's
+`mpdev.h`. `port` is `"auto"`, a COM port such as `"COM3"`, or a UDP address such
+as `"169.254.111.111"`.
 
 BHAPI signals failure by returning a non-zero result code. BioView wraps every
 call and renders the code with its meaning — for example

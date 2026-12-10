@@ -1,0 +1,5 @@
+<figure class="bv-figure" aria-label="Two computers, two connections">
+<div class="bv-figure-title">Two computers, two connections</div>
+<div class="bv-diagram"><div class="bv-columns"><div><div class="bv-boundary">Your computer</div><div class="bv-node bv-control"><strong>Monitor</strong><p>Load study.bvi, control the session, and view live samples.</p></div></div><div><div class="bv-boundary">Acquisition computer</div><div class="bv-node "><strong>Server + attached devices</strong><p>Acquire samples and save session.bvr on this computer.</p></div></div></div><div class="bv-connections"><div class="bv-control">Monitor → server: commands · TCP 8998<br>Server → Monitor: replies and status · TCP 8998</div><div class="bv-display">Server → Monitor: display samples · TCP 8999</div><div class="bv-save">Save stream → .bvr: stays on the acquisition computer</div></div></div>
+<figcaption>The network carries the display stream, including sources not selected for plotting. Saving uses a separate stream on the acquisition computer.</figcaption>
+</figure>

@@ -1,0 +1,28 @@
+{
+    "Experiment": {
+        "type": "EXPERIMENT",
+        "enable_save": true,
+        "save_dir": "C:/study/recordings",
+        "file_name": "P01.bvr",
+        "display_sources": ["RF: Tx1Rx1", "BIOPAC: ECG", "BIOPAC: Resp", "MIC: Audio"]
+    },
+    "RF": {
+        "type": "USRP",
+        "signal_scheme": "cw",
+        "sample_rate": 1000000,
+        "carrier_freq": 915000000,
+        "hardware": {
+            "MyB210": {"tx_channels": [0], "rx_channels": [0], "if_freq": [100000]}
+        }
+    },
+    "BIOPAC": {
+        "type": "BIOPAC",
+        "model": "MP36",
+        "channels": [1, 1, 0, 0],
+        "labels": ["ECG", "Resp"]
+    },
+    "MIC": {
+        "type": "MICROPHONE",
+        "device": "default"
+    }
+}

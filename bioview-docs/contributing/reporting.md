@@ -1,18 +1,14 @@
 # Reporting Bugs and Issues
 
-BioView is organized into multiple repositories, and it is pertinent issues are reported to the correct place -
-
-| Symptom | Repository |
-| --- | --- |
-| A device does not initialize, stream, or behaves wrongly | [`bioview-server`](https://github.com/bioview/bioview-server/issues) |
-| A window, plot, control or recording problem | [`bioview-client`](https://github.com/bioview/bioview-client/issues) |
-| Configuration parsing, the wire protocol, signal schemes, DPIC | [`bioview-common`](https://github.com/bioview/bioview-common/issues) |
-| The installer, packaging, or a bundled dependency | [`bioview-installer`](https://github.com/bioview/bioview-installer/issues) |
-| Anything on this site | [`bioview-docs`](https://github.com/bioview/bioview-docs/issues) |
+File software and installer issues in the [BioView issue tracker](https://github.com/bioview/bioview/issues). For an error on this site, include the page link and the correction in the [documentation tracker](https://github.com/bioview/bioview-docs/issues).
 
 ## Reporting Bugs
 
-Before opening a bug report, confirm it reproduces, and reduce it as far as you can. Check `server.log` in the BioView cache directory. A GUI-spawned server is detached and windowless, so that file is the only record of the device side, and it is usually where the actual cause is. See [Troubleshooting](../about/troubleshooting.md).
+Before submitting a report, reproduce the problem with the smallest practical
+configuration and inspect `server.log` in the BioView cache directory. A server
+started by the GUI runs without a console, so this log contains the acquisition
+messages needed to identify device-side faults. See
+[Troubleshooting](../home/troubleshooting.md).
 
 ### Files to Include
 
@@ -25,7 +21,12 @@ Before opening a bug report, confirm it reproduces, and reduce it as far as you 
 
 ### Not sure whether it is a bug?
 
-Several behaviors that look wrong are deliberate and documented: a partially started rig refuses to stream, a renamed USRP keeps announcing its old name until power-cycled, and dropped chunks are counted rather than logged per event. Search the docs first, and open a GitHub Discussion if the behavior is surprising — it may be a documentation gap, and worth reporting as one.
+Some reported behaviors reflect acquisition rules rather than faults. For
+example, streaming is refused after incomplete initialization, and dropped
+chunks are counted with rate-limited logging. A BioView radio alias is stored
+locally and does not change the device's name in other applications. Consult the
+relevant guide first; use a GitHub Discussion when the behavior is unclear or
+its explanation appears to be missing.
 
 ## Discussions
 For an idea that is not yet a proposal — an approach you want a second opinion

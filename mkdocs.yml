@@ -35,7 +35,7 @@ copyright: Copyright &copy; 2026 Aakash Kapoor
 # Configuration
 theme:
   name: material
-  # Overrides supply the announcement bar carrying the current release version.
+  # The announcement links to installation instructions.
   custom_dir: overrides
   features:
     - announce.dismiss
@@ -91,16 +91,19 @@ theme:
 extra_css:
   - stylesheets/extra.css
 
+extra_javascript:
+  - javascripts/diagrams.js
+  - javascripts/acquisition-flow.js
+
 extra:
-  # Current release. Bumped by release.sh alongside every other version stamp;
-  # read by overrides/main.html for the announcement bar.
-  bioview_version: 0.9.8
+  # Version of the BioView source described by these pages.
+  bioview_version: 0.9.9.2
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/bioview
       name: BioView on GitHub
     - icon: material/download
-      link: https://github.com/bioview/bioview-installer/releases/latest
+      link: https://github.com/bioview/bioview/releases/latest
       name: Download the latest installers
 
 # Extensions
@@ -120,7 +123,6 @@ markdown_extensions:
   - pymdownx.betterem:
       smart_enable: all
   - pymdownx.caret
-  - pymdownx.details
   - pymdownx.emoji:
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
       emoji_index: !!python/name:material.extensions.emoji.twemoji
@@ -137,12 +139,9 @@ markdown_extensions:
       repo: bioview-docs
   - pymdownx.mark
   - pymdownx.smartsymbols
-  - pymdownx.snippets
-  - pymdownx.superfences:
-      custom_fences:
-        - name: mermaid
-          class: mermaid
-          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.snippets:
+      base_path: [bioview-docs]
+      check_paths: true
   - pymdownx.tabbed:
       alternate_style: true
       combine_header_slug: true
@@ -157,30 +156,61 @@ markdown_extensions:
 nav:
   - Home:
     - index.md
-    - Overview: home/overview.md
     - Installation: home/installation.md
-    - Quickstart: home/quickstart.md
     - Troubleshooting: home/troubleshooting.md
     - License: home/license.md
-  - Architecture:
+  - User Guide:
+    - guide/index.md
+    - Your First Recording: guide/first-recording.md
+    - Writing a .bvi File: guide/bvi-files.md
+    - Example Configurations: guide/examples.md
+    - Apps:
+      - The Monitor: guide/monitor.md
+      - The BVI Editor: guide/bvi-editor.md
+      - The Configurator: guide/configurator.md
+      - The Viewer: guide/viewer.md
+      - Recording from Another Computer: guide/remote.md
+    - Devices:
+      - USRP Radios: guide/devices/usrp.md
+      - BIOPAC Units: guide/devices/biopac.md
+      - Microphones: guide/devices/microphone.md
+  - Technical Docs:
     - architecture/index.md
-    - Launching: architecture/launching.md
-    - Server: architecture/server.md
-    - Client: architecture/client.md
-    - Streaming Path: architecture/streaming.md
-  - Reference:
-    - reference/index.md
-    - Configuration Files: reference/configuration.md
-    - Channel Maps and MIMO: reference/channel-map.md
-    - Signal Schemes: reference/signal-schemes.md
-    - DPIC: reference/dpic.md
-    - Wire Protocol: reference/protocol.md
-    - Recording Format: reference/bvr-format.md
-    - Monitor UI: reference/ui.md
-    - Supported Devices:
-      - USRP: reference/usrp.md
-      - BIOPAC: reference/biopac.md
-      - Microphone: reference/microphone.md
-  - Contributing:
-    - Guidelines: contributing/guidelines.md
-    - Reporting Bugs and Issues: contributing/reporting.md
+    - Architecture:
+      - architecture/components/index.md
+      - Application Launch and Lifetime: architecture/launching.md
+      - Acquisition Server: architecture/server.md
+      - Acquisition Client: architecture/client.md
+      - Monitor Controls: reference/ui.md
+      - Adding a Device Backend: architecture/adding-a-backend.md
+      - Device Implementations:
+        - USRP Radio Groups: reference/usrp.md
+        - BIOPAC Instruments: reference/biopac.md
+        - Microphone Inputs: reference/microphone.md
+    - Data Flow:
+      - data-flow/index.md
+      - Client–Server Control: data-flow/control.md
+      - Interprocess Communication: data-flow/ipc.md
+      - Streaming and Recording: architecture/streaming.md
+      - Offline Signal Processing: reference/viewer.md
+    - Protocol:
+      - reference/index.md
+      - Naming, Units and Source Identity: architecture/conventions.md
+      - Study Configuration (.bvi): reference/configuration.md
+      - Configuration Schema and Validation: reference/bvi-schema.md
+      - Channel Addressing and MIMO: reference/channel-map.md
+      - Radio Waveforms and Demodulation: reference/signal-schemes.md
+      - Direct-Path Interference Cancellation: reference/dpic.md
+      - TCP Messages and Framing: reference/protocol.md
+      - Recording File Format (.bvr): reference/bvr-format.md
+    - Guarantees:
+      - guarantees/index.md
+      - Integrity: guarantees/integrity.md
+      - Synchronicity: guarantees/synchronicity.md
+      - Overhead: guarantees/overhead.md
+      - Safety: guarantees/safety.md
+  - Contributing: 
+    - contributing/index.md
+    - Development Setup: contributing/dev-setup.md
+    - AI Policy: contributing/agentic.md
+    - Bugs and Features: contributing/reporting.md

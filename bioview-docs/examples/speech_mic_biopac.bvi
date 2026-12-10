@@ -1,0 +1,39 @@
+{
+    "Experiment": {
+        "type": "EXPERIMENT",
+        "enable_save": true,
+        "save_dir": "C:/study/recordings",
+        "file_name": "P01.bvr",
+        "display_sources": ["MIC: Speech", "BIOPAC: EMG"],
+        "audio_output_device": "Speakers",
+        "routines": [
+            {
+                "label": "Words",
+                "duration": "2m",
+                "instruction": {
+                    "type": "text",
+                    "file": "instructions/word_list.txt",
+                    "per_line_duration": "3s"
+                }
+            },
+            {
+                "label": "Listen",
+                "duration": 90,
+                "instruction": {"type": "audio", "file": "instructions/story.mp3"}
+            }
+        ]
+    },
+    "MIC": {
+        "type": "MICROPHONE",
+        "device": "headset",
+        "sample_rate": 16000,
+        "labels": ["Speech"]
+    },
+    "BIOPAC": {
+        "type": "BIOPAC",
+        "model": "MP36",
+        "sample_rate": 2000,
+        "channels": [1, 0, 0, 0],
+        "labels": ["EMG"]
+    }
+}

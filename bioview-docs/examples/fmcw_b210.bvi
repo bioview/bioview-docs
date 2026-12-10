@@ -1,0 +1,23 @@
+{
+    "Experiment": {
+        "type": "EXPERIMENT",
+        "enable_save": true,
+        "save_dir": "./recordings",
+        "file_name": "fmcw.bvr"
+    },
+    "RF": {
+        "type": "USRP",
+        "signal_scheme": "fmcw",
+        "sample_rate": 2000000,
+        "carrier_freq": 2400000000,
+        "fmcw": {
+            "chirp_start_hz": 50000,
+            "chirp_end_hz": 450000,
+            "chirp_duration_s": 0.001,
+            "idle_time_s": 0.0005
+        },
+        "hardware": {
+            "MyB210": {"tx_channels": [0], "rx_channels": [0]}
+        }
+    }
+}

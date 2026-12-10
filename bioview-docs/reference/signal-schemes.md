@@ -1,20 +1,10 @@
-# Signal schemes
+# Radio waveforms and demodulation
 
-A signal scheme decides what a USRP (or the dummy RF backend) transmits, and
-what the demodulator subtracts on the way back. It is selected per device group
-with `"signal_scheme"`.
-
-All schemes live in `bioview_common.signal_schemes` and share one base class, so
-the receive pipeline, calibration overlay and runtime parameter updates work
-identically across them.
+Set `signal_scheme` on a USRP group to select its transmitted waveform. The receive worker processes each transmit–receive pair using the configured offset frequency. FMCW acquisition also uses the chirp phase as a reference.
 
 ## `cw` (default)
 
-A continuous tone per Tx channel at that channel's `if_freq`, with a per-channel
-amplitude and static phase. The receiver downconverts by the same IF, low-passes
-at `if_filter_bw`, and reports amplitude and differential phase per Tx/Rx pair.
-
-This is what DPIC and the standard biomedical measurements use.
+Each transmitter emits a continuous tone at its offset from the carrier. For each selected pair, the receive worker filters the signal around that transmitter's intermediate frequency (IF), shifts it to baseband and averages complex samples over each save interval. From this average it derives amplitude and unwrapped phase. See the [two-tone example](../guide/devices/usrp.md#what-gets-recorded).
 
 ```json
 { "signal_scheme": "cw" }
@@ -49,11 +39,17 @@ Gated pulses at a fixed pulse repetition interval.
   "signal_scheme": "pulsed_doppler",
   "pulsed_doppler": {
     "pulse_width_s": 1e-5,
-    "pri_s": 1e-3,
+    "pulse_repetition_interval_s": 1e-3,
     "doppler_if_hz": 100000
   }
 }
 ```
+
+## `cdma`
+
+CDMA waveform generation is implemented, but a corresponding receive
+demodulator is not available. Groups configured with `"cdma"` are therefore
+rejected at connection rather than producing an unsupported measurement.
 
 ## Calibration overlay
 
@@ -90,10 +86,10 @@ A burst lasts `num_pulses * pulse_duration_s` and repeats every
 than its own repeat interval is clamped to it. `pulse_duration_s` and
 `envelope_freq_hz` name the same quantity from opposite ends — the duration
 wins when both are given, and the default 0.1 s is exactly `1 / 10 Hz`, so the
-two agree out of the box. `envelope_freq_hz` is kept because that is what the
+two defaults are consistent. `envelope_freq_hz` is kept because that is what the
 reference `B210_2CHANNEL` calls it.
 
-Three things to know:
+The following details determine how calibration updates are applied:
 
 * **The burst timings are live.** `num_pulses`, `pulse_duration_s` and
   `packet_spacing_s` are spin boxes on the RF settings panel's second

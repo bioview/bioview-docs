@@ -1,6 +1,6 @@
 [project]
 name = "bioview-docs"
-version = "0.9.8"
+version = "0.9.8.2"
 description = "Documentation for the BioView project"
 authors = [
     {name = "Aakash Kapoor",email = "113218196+meowkash@users.noreply.github.com"}
@@ -19,6 +19,4 @@ build-backend = "poetry.core.masonry.api"
 [tool.poetry.group.dev.dependencies]
 mkdocs = "^1.6.1"
 mkdocs-material = "^9.6.16"
-mkdocstrings = "^0.30.0"
-mkdocstrings-python = "^1.16.12"
 

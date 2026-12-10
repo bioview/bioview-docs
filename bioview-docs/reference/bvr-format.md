@@ -1,15 +1,12 @@
-# The `.bvr` recording format
+# Recording file format (.bvr)
 
-Recordings are written by the **server**, in a self-describing binary format
-called `bioview-raw-v3`. One session is one file — there are no sidecar files.
+The acquisition server writes one binary file containing the device streams, their configuration and timing metadata. The file starts with the magic bytes `BVR3` and identifies the format as `bioview-raw`.
 
-Writing happens server-side because the file holds each device's **save-rate**
-stream, and that stream never crosses the wire. Only the decimated *display*
-stream is sent to the client. A device's saved rate is `samp_rate / save_ds`;
-`disp_ds` decimates the display path again on top of that and has no effect on
-what is recorded.
+For USRP and BIOPAC groups, the saved sampling rate is `sample_rate / save_downsample_factor`. A microphone saves at its negotiated rate. The Monitor receives display samples over a separate network connection.
 
 ## Layout
+
+--8<-- "includes/diagrams/bvr-layout.html"
 
 ```
 [magic "BVR3"    (4 bytes)]
@@ -25,9 +22,10 @@ A reader finds the trailer from the magic and length at EOF; the record region
 is everything between the header and the trailer. That ordering is what allows
 the file to be appended to for the whole recording and finalized once, at close.
 
-Because each batch is flushed to the OS as it is written, a recording that
-crashed is still readable up to its last complete record — it simply has no
-trailer, and therefore no end time, annotations or parameter changes.
+After an interrupted write, the reader needs a valid header and can recover
+samples through the last complete record. Samples awaiting a write can be lost.
+A missing trailer also means there is no recorded end time, annotation list or
+parameter-change history. See [Integrity](../guarantees/integrity.md#what-survives-a-crash).
 
 ## Why records, not one matrix
 
@@ -36,20 +34,24 @@ rows: a USRP might produce 5 rows at 10 kHz while a BIOPAC produces 2 rows at
 1 kHz. There is no single matrix that can hold both without resampling, so the
 file stores what actually arrived, tagged with which device it came from.
 
-*(This replaces `bioview-raw-v2`, which declared one width for the union of all
-devices' channels and concatenated every chunk into it. That was only correct
-for single-device sessions; with two devices the columns did not correspond to
-the header's source list at all.)*
+??? note "Earlier format"
+
+    `bioview-raw-v2` described one width for all devices. The current format
+    stores each device separately so channels with different rates do not need
+    to be resampled into a common matrix.
 
 ## Header
 
 Written when the recording opens:
 
-* `t0_unix` / `t0_utc` — the recording start. **The only absolute time in the
-  file**; every other time is an offset from it.
+* `t0_unix` / `t0_utc` — the absolute recording start. Record and event times
+  are offsets from this value. The trailer also retains each device's absolute
+  `first_sample_unix`.
 * `devices` — the ordered device table. A record's `device_idx` indexes into it.
-  Each entry carries `device_id`, `fs` (its save rate), `n_rows`, `dtype` and
-  its ordered `sources`.
+  Each entry carries `device_id`, `fs` (its save rate), `n_rows`, `dtype`, its
+  ordered `sources`, and `pair` when its records are paired. Every device
+  records float32; readers still take the type from each record's flags, so
+  older files with float64 records open unchanged.
 * `device_config` — a snapshot of the device configuration at start.
 
 ## Records
@@ -60,50 +62,104 @@ no byteswap on x86, followed by its samples:
 | field | type | meaning |
 |---|---|---|
 | `device_idx` | uint16 | index into `header["devices"]` |
-| `flags` | uint16 | bit0: float64 samples (else float32); bit1: complex/IQ |
+| `flags` | uint16 | bit0: float64 samples (else float32); bit1: paired (two components per row) |
 | `n_samples` | uint32 | samples **per row** in this record |
-| `t_offset_us` | uint64 | µs since `t0_unix`, wall clock at emit |
+| `t_offset_us` | uint64 | µs since `t0_unix`, wall-clock time of the record's first sample |
 | `sample_idx` | uint64 | device sample counter of the first sample |
 
-then `n_rows * n_samples` samples, row-major. For a complex record the rows are
-all real rows followed by all imaginary rows, so it carries `2 * n_rows`.
+then `n_rows * n_samples` samples, row-major. A paired record carries two
+components per row: every row's first component, then every row's second, so it
+holds `2 * n_rows` rows. The device's header entry names the two components in
+`pair`: a USRP group saves `["amplitude", "phase"]` by default and `["I", "Q"]`
+with `save_iq`.
 
 The two time fields answer different questions and both matter:
 
 * **`sample_idx` is exact.** A record is contiguous with the previous one from
   the same device iff `sample_idx == prev_sample_idx + prev_n_samples`. Any
-  other value says precisely how many samples were lost upstream — which was
-  previously only a log line.
+  positive difference identifies missing samples counted by the acquisition
+  path. Loss before that counter advances, such as an audio capture overflow,
+  requires separate driver diagnostics.
 * **`t_offset_us` is wall clock.** It aligns devices against each other, and
   comparing it against `sample_idx / fs` catches a device that cannot achieve
-  its configured rate.
+  its configured rate. The stamp describes the chunk's first sample. Its
+  derivation depends on the backend: USRP uses radio timing, BIOPAC estimates
+  a sample-clock mapping, and audio uses PortAudio capture timing or a latency
+  estimate. It is not simply the time the chunk reached the server.
+
+## One window for every device
+
+The server starts device groups concurrently, then sets `t0` after every
+group reports a successful start. The writer trims earlier samples. Retained
+samples lie on each device's own sampling grid, so their first timestamps need
+not be identical.
+
+--8<-- "includes/diagrams/recording-window.html"
+
+Stop defines a common end before pausing groups. The server waits, within a
+timeout, for each group to deliver data covering it. Samples outside the window
+are counted as `trimmed_samples`. If a group stops delivering, its data can end
+early and the server logs a warning.
+
+A fixed-length routine sets the requested end to `t0 + duration` and a per-device
+sample budget of `round(duration × fs)`. The budget limits saved samples;
+it does not restore missing data or correct physical clock drift.
 
 ## Trailer
 
 Written when the recording closes:
 
 * `t_end_offset_us` — session length, as an offset from `t0`.
+* `window_us` — the recording's `[start, end]`, as offsets from `t0`.
 * `devices` — per-device tallies: `records`, `samples`, `gaps`,
-  `dropped_samples`, `achieved_fs`.
-* `param_changes` — every device-parameter change made while recording, each at
-  an `offset_us`.
-* `Annotations` — every event annotation ("Mark Event"), each at an `offset_us`.
+  `dropped_samples`, `trimmed_samples`, `sample_limit`, `achieved_fs`, and
+  `first_sample_unix`, the absolute time of the device's first saved sample.
+* `param_changes` — system events: every device-parameter change made while
+  recording, each at an `offset_us`.
+* `Annotations` — user events: every "Mark Event" annotation, each at an
+  `offset_us`. A blank one is stored as `Event N`.
 
 Annotations reach the file over the wire: the client sends `MARK_EVENT`, since
 the recording lives on the server. Parameter changes need no message — the
 server already sees them when it applies them.
 
+## Processed recordings
+
+The Viewer's **Save processed** writes a new `.bvr` with the preprocessing
+chain applied to every channel of every device, not just the plotted ones. It is
+the same format, with these differences:
+
+* every row holds the processed samples, and each device's `fs` is its rate
+  *after* the chain (a downsampling stage lowers it);
+* the header gains a `processing` section naming the chain that was applied and
+  the file it came from, so a derived recording is never mistaken for a raw one;
+* each unbroken stretch is processed on its own, and the gaps between
+  stretches are kept.
+
+One chain can be impossible for some devices — a 60 Hz band-pass is fine at
+2 kHz and above Nyquist at 100 Hz. Such a device is copied through unprocessed
+at its original rate, its header entry records why, and the Viewer lists it
+after saving. The original file is never overwritten.
+
 ## Reading one
 
-`bvr_tools.py` in the repository root is a standalone reader and quick-analysis
-CLI (it imports nothing from the BioView packages). It groups records by device
-and hands back one `(n_rows, n_samples)` array per device, each with its own
-time vector, plus gap and achieved-rate reporting:
+`bioview.formats.open_bvr` memory-maps a recording, indexes its records and
+reads a row only when it is asked for:
 
-```
-python bvr_tools.py recordings/session.bvr
-python bvr_tools.py recordings/
-python bvr_tools.py recordings/session.bvr --plot out.png --start 10 --stop 20
+```python
+from bioview.formats import open_bvr
+
+with open_bvr("recordings/session.bvr") as recording:
+    for device in recording.devices:
+        rows = [device.row(i) for i in range(device.n_rows)]
+        for segment in device.segments():
+            start = device.segment_start(segment)
+            print(device.device_id, start, segment.length / device.fs)
 ```
 
-`explore_recording.ipynb` walks through the same API interactively.
+Each device keeps its own rate and time axis. `device.segments()` gives its
+unbroken stretches and `device.segment_start()` where each begins, in seconds
+from `t0`; `device.gaps()` lists the breaks between them. `device.clock_fit()`
+fits the record stamps against the sample count, and
+`bioview.formats.sync_report` tabulates every device's start, end, jitter and
+drift from it.

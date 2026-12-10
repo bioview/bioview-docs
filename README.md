@@ -1,33 +1,45 @@
-# bioview-docs
+# BioView documentation
 
-Documentation for [BioView](https://bioview.readthedocs.io), built with MkDocs
-Material and published by Read the Docs.
+Edit the Markdown pages in `bioview-docs/`. MkDocs rebuilds the site and refreshes the browser when you save. Navigation lives in `mkdocs.yml`.
 
-```bash
-poetry install
-poetry run mkdocs serve
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r bioview-docs/requirements.txt
+.venv/bin/mkdocs serve
 ```
 
-Pages live under `bioview-docs/`; the navigation tree is in `mkdocs.yml`.
-`overrides/main.html` supplies the announcement bar, which reads the current
-release from `extra.bioview_version` in `mkdocs.yml`.
+On Windows, use `.venv\Scripts\python` and `.venv\Scripts\mkdocs`. Open the local address printed by MkDocs. Run `mkdocs build --strict` in the same environment to check the site before publishing.
 
-## Versioning
+## Editing the guides and references
 
-Three places carry the release version, and all three are rewritten by
-`release.sh` in the monorepo root along with every other version stamp:
+Researchers use `guide/` to set up instruments and run studies. The pages in `architecture/` and `reference/` describe the implementation. Check names, rates and file formats against the corresponding modules in the BioView source tree. The banner identifies the documented application version from `extra.bioview_version` in `mkdocs.yml`.
 
-- `pyproject.toml` — `version`
-- `mkdocs.yml` — `extra.bioview_version`
-- `bioview-docs/setup/downloads.md` and `bioview-docs/index.md` — the release
-  badge and the installer file names
+- **Example configurations** in `bioview-docs/examples/*.bvi` are downloadable and
+  embedded into `guide/examples.md` with snippets (`--8<--`), so the page and the
+  download cannot differ.
+- **The key tables** in `reference/configuration.md` ("Every key") are generated
+  from `bioview.datatypes.configuration.schema` by `tools/schema_docs.py` in the
+  `bioview` repository; regenerate them when keys change.
 
-Do not bump them by hand; the point of routing them through `release.sh` is that
-the site cannot fall behind the installers.
+## Documentation figures
 
-## Conventions
+Figures are generated from editable HTML/SVG definitions in `tools/diagrams.py`
+using only the Python standard library:
 
-Design rationale lives here rather than in source comments — see
-`bioview-docs/contributing/code-style.md`. Pages state what the code does and
-why, with the numbers (queue depths, timeouts, defaults) matching the constants
-they describe.
+```bash
+python3 tools/diagrams.py
+.venv/bin/mkdocs build --strict
+```
+
+The generated snippets live in `bioview-docs/includes/diagrams/` and are included
+with the existing snippets extension. Edit the generator, then regenerate; keep
+queue depths, rates, and identifiers aligned with the named source modules.
+
+`stylesheets/extra.css` supplies theme-aware colors and responsive layouts.
+`javascripts/diagrams.js` adds the optional **Open larger** dialog, with Escape
+and keyboard focus restoration. Figures and captions remain readable without
+JavaScript; wide SVGs retain their label sizes and scroll on narrow screens.
+
+Keep overview diagrams focused on one question. Use labels as well as color,
+show process boundaries, and put reference field inventories in adjacent tables.
+Inspect both themes at phone and desktop widths and at 200% zoom.

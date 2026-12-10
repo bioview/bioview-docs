@@ -1,24 +1,23 @@
-# USRP
+# USRP backend
 
-BioView drives Ettus USRPs (B200/B210 and compatible) through the `USRPBackend`
-server backend, using UHD's Python bindings.
+`USRPBackend` uses UHD's Python bindings to configure Ettus B2xx, N2xx, X3xx and N3xx radios. A group can include several radios. The backend maps their physical channels to transmit–receive pairs for processing. See the [USRP guide](../guide/devices/usrp.md) for setup and a two-transmitter example.
 
 ## Prerequisites
 
 * UHD with Python bindings (`import uhd` must work in the server's interpreter).
-* FPGA images for the device. The frozen bundle ships them and points
-  `UHD_IMAGES_DIR` at itself.
+* FPGA images for the device. The frozen bundle ships the B2xx images and points
+  `UHD_IMAGES_DIR` at itself; a B2xx loads them at every power-up. N2xx and X3xx
+  radios keep theirs in flash, and N3xx radios run their own Linux, so those
+  must already match the bundled UHD (see [FPGA images](#fpga-images)).
+* For a networked radio, a host set up for it (see
+  [Networked radios](#networked-radios)).
 
 If `import uhd` fails, the USRP backend is recorded in `UNAVAILABLE_BACKENDS`
 with the reason and reported to the Configurator — it does not silently vanish
 from the device list.
 
-UHD is built against the NumPy 1.x ABI and its bindings declare
-`numpy>=1.11,<2.0`. Under NumPy 2 the transmit and receive workers deadlock on
-pybind11's lazy NumPy C-API import while holding the GIL, and the radio never
-answers `START_STREAMING`. All three BioView packages pin `numpy>=1.26,<2`;
-there is no runtime guard, because the environment is controlled and a warning
-printed by a GUI-spawned server is never read.
+BioView requires NumPy 2 and is built and tested against UHD 4.11; use that
+version's Python bindings.
 
 ## Device names
 
@@ -37,12 +36,17 @@ Because the alias is applied *at discovery*, configuration files, the channel
 map and the serial cache all just see the chosen name; nothing downstream knows
 an alias is involved.
 
+N2xx and X3xx radios often have no name stored on them. Discovery names such a
+radio from its product and serial (an N210 with serial `F5A1` becomes
+`N210r4_F5A1`) and both the Monitor and the Configurator say so in a dialog, so
+the name can be used in configurations or replaced with a chosen one.
+
 Renaming is the one editable property the Configurator exposes today. Note that
 a renamed radio keeps announcing its old name over the wire until it is power
 cycled — BioView's alias is already in effect, but the device itself has not
 caught up.
 
-`uhd.find` results are cached for a few seconds, and the alias is overlaid while
+`uhd.find` results are cached for a minute, and the alias is overlaid while
 building that cache, so a rename drops the cache; otherwise the very next
 listing would still report the old name.
 
@@ -55,36 +59,119 @@ It is serialized behind a lock, which also makes the discovery cache's
 read/refresh atomic so a second caller waits for the first result instead of
 re-running discovery against a half-cleared cache.
 
+## Networked radios
+
+N2xx, X3xx and N3xx radios are found by UHD's UDP broadcast on each of the host's
+networks, so the host needs an address on the radio's subnet; the User Guide's
+[networked radios](../guide/devices/usrp.md#networked-radios) lists the factory
+addresses and host settings. UHD sizes frames to the path MTU when a radio opens,
+so jumbo frames need no BioView setting. When discovery finds no radio at all, the
+device status repeats those points.
+
+## FPGA images
+
+UHD refuses to open a radio whose FPGA or firmware images were built for a
+different UHD. BioView recognises that refusal and says how to fix it: for an
+N2xx or X3xx, download the images with `uhd_images_downloader -t usrp2` or
+`-t x3xx`, then load them with `uhd_image_loader --args=type=...,addr=...`
+(the message fills in the radio's own type and address) and power-cycle it. An
+N3xx is updated as a whole, following Ettus' manual for it. Both need UHD's
+command-line tools, from an Ettus installation of the same UHD version.
+
 ## Configuration
 
+Keys and defaults are in the [configuration reference](configuration.md#usrp-block).
+Group-level keys (`sample_rate`, `carrier_freq`, `signal_scheme`) apply to every
+radio; per-channel lists are in each radio's local channel order.
+
+## Families and defaults
+
+Anything a radio's entry (or its group) leaves out is filled in from the radio's
+family, which discovery reports:
+
+| Family | Subdev | Channels | Default gain (dB) |
+| --- | --- | --- | --- |
+| B200, B200mini, B205mini | `A:A` | 1 | 30 |
+| B210 | `A:A A:B` | 2 | 30 |
+| N200, N210 | `A:0` | 1 | 15 |
+| X300, X310 | `A:0 B:0` | 2 | 15 |
+| N300 | `A:0 A:1` | 2 | 30 |
+| N310 | `A:0 A:1 B:0 B:1` | 4 | 30 |
+| N320, N321 | `A:0 B:0` | 2 | 30 |
+
+The settings panel bounds each control by Ettus' specification for the radio
+it belongs to: each channel's gains by its own radio, the sample rate and
+carrier by what every radio in the group can reach.
+
+| Family | Carrier | Rx gain (dB) | Tx gain (dB) | Max rate |
+| --- | --- | --- | --- | --- |
+| B2xx | 70 MHz – 6 GHz | 0 – 76 | 0 – 89.75 | 61.44 MS/s |
+| N2xx (UBX) | 10 MHz – 6 GHz | 0 – 31.5 | 0 – 31.5 | 25 MS/s |
+| X3xx (UBX) | 10 MHz – 6 GHz | 0 – 31.5 | 0 – 31.5 | 200 MS/s |
+| N300, N310 | 10 MHz – 6 GHz | 0 – 75 | 0 – 65 | 153.6 MS/s |
+| N320, N321 | 3 MHz – 6 GHz | 0 – 60 | 0 – 60 | 250 MS/s |
+
+The N2xx and X3xx figures are a UBX daughterboard's; other boards span less,
+and UHD clamps a request to what the board can do. After every tune BioView
+reads back where each channel landed, and a channel more than 1 Hz from the
+carrier asked for is reported.
+
+A radio whose product is not in the table above (an E3xx or X4xx, say) is named
+in a dialog when it is discovered. It opens with a B210's defaults, and if the
+radio refuses that subdev spec, the error names the radio's own, to copy into
+`rx_subdev` and `tx_subdev`.
+
+### Transport arguments
+
+A B2xx opens with `num_recv_frames=1024`, which keeps the USB receive path from
+overflowing. Networked families open with UHD's defaults, which size frames to
+the link. `device_args` adds to or overrides either, for one radio or the group:
+
 ```json
-"USRP": {
-  "type": "USRP",
-  "signal_scheme": "cw",
-  "samp_rate": 1000000,
-  "carrier_freq": 1000000000,
-  "hardware": {
-    "MyB210_3": {
-      "tx_channels": [0, 1],
-      "rx_channels": [0, 1],
-      "if_freq": [100000, 110000],
-      "tx_gain": [40, 40],
-      "rx_gain": [40, 40],
-      "tx_amplitude": [1.0, 1.0],
-      "tx_phase": [0.0, 0.0],
-      "if_filter_bw": 5000
-    }
-  },
-  "channel_map": { "layout": "full_nxn", "dpic": [] }
-}
+"device_args": "recv_frame_size=8000,send_frame_size=8000,num_recv_frames=256"
 ```
 
-Group-level keys (`samp_rate`, `carrier_freq`, `signal_scheme`) apply to every
-radio in the group; per-channel lists are in each device's local channel order.
+Every family receives on `RX2` and transmits on `TX/RX` unless `rx_antenna` or
+`tx_antenna` (one name, or one per channel) says otherwise. The antenna is
+checked against the list the radio reports, so a daughterboard without that
+port (a TwinRX has no `TX/RX`) is refused when the radio opens, naming what it
+does offer. Channels default to every channel the subdev spec gives, amplitudes
+to 1, phases to 0, and IFs to 10 %, 15 %, 20 % … of the sample rate.
+
+## Sample rate
+
+The N2xx, X3xx and N3xx divide a fixed master clock (100, 200 and 125 MHz), so
+not every rate is reachable: 3 MS/s becomes 3.0303 MS/s on an N210. Once the
+radios are open BioView reads back the rate they reached and runs the whole
+group at it — demodulation, the saved rate and the plot axis — and says so
+when the group connects. A group whose radios reach different rates is refused. The B2xx
+picks its master clock to suit the rate, so it reaches it exactly.
+
+## Clocks and timing
+
+`clock` and `pps` each take `"internal"`, `"external"` or `"gpsdo"`. Each radio
+is opened as its own device, so UHD's `"mimo"` source, which shares a reference
+over a MIMO cable between two boards of one device, is refused. An external
+reference that does not lock within a second fails the open.
+
+At initialization, the backend sets each radio's time counter to zero. With a shared PPS reference, it schedules the reset for the next pulse edge. With internal timing, it issues a separate host command to each radio, so the counters can start at different times. A shared 10 MHz reference also controls relative frequency drift when a transmitter and receiver are on different radios. The Monitor identifies pairs that use independent clocks.
+
+Every receive is placed by the radio's own timestamp, not by counting what
+arrived. A read that returns nothing, or an overflow, leaves a gap in the
+recorded sample index instead of repeating stale samples, and a stretch that
+any radio of the group is missing is dropped for all of them so their rows stay
+aligned. The recorded wall-clock offsets come from the radios' clock too.
 
 Several radios in one group form a virtual MIMO device — see
 [Channel maps and MIMO](channel-map.md), [Signal schemes](signal-schemes.md) and
 [DPIC](dpic.md).
+
+## Warnings at connect
+
+Anything the group should know about but can run with (a sample rate the master
+clock could not reach, a carrier outside the front end, sources across radios
+without a shared reference) is logged on the server and shown in the Monitor's
+"About your devices" dialog when the group connects.
 
 ## Runtime parameters
 
@@ -93,22 +180,21 @@ be changed while streaming. They go through each transmit worker's command
 queue rather than mutating the scheme object, which would race waveform
 generation on another thread.
 
-Assumptions BioView makes about a USRP group: two working channels per device,
-default data formats, an internal clock and timing reference, and unit-amplitude
-waveforms.
-
 ## Notes from the field
 
-* B210s behave poorly with the default frame size; BioView's default receive
-  frame size is 1024.
+* B210s behave poorly with UHD's default number of receive frames, hence the
+  family's `num_recv_frames=1024`.
 * Keeping the receive buffer small produces spikes in the data from filtering
   edge effects.
 * Opening the radio is the expensive step, not starting the stream: `uhd.find`
   alone takes seconds, and initialization is allowed 150 s. Start resumes
   threads that already exist and is measured at about 0.4 s for a two-channel
   device.
-* `save_ds` and `disp_ds` both divide the rate that reaches the recording, not
-  just the plot — see [the streaming path](../architecture/streaming.md).
+* `save_downsample_factor` sets the recorded rate; `display_downsample_factor` thins only the plots — see
+  [the streaming path](../architecture/streaming.md). Saved and displayed rows are
+  float32, the precision the demodulator computes in.
+* Several groups initialize concurrently, so a second radio group adds little to
+  Initialize; see [the server](../architecture/server.md#initialization-and-stop).
 
 
 ## Signal processing

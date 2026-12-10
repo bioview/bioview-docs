@@ -1,0 +1,33 @@
+{
+    "Experiment": {
+        "type": "EXPERIMENT",
+        "enable_save": true,
+        "save_dir": "./recordings",
+        "file_name": "mimo.bvr"
+    },
+    "RF": {
+        "type": "USRP",
+        "signal_scheme": "cw",
+        "sample_rate": 1000000,
+        "carrier_freq": 1800000000,
+        "clock": "external",
+        "pps": "external",
+        "channel_map": {"layout": "full_nxn"},
+        "hardware": {
+            "RadioA": {
+                "tx_channels": [0, 1],
+                "rx_channels": [0, 1],
+                "if_freq": [100000, 150000],
+                "tx_gain": [45, 45],
+                "rx_gain": [35, 35]
+            },
+            "RadioB": {
+                "tx_channels": [0, 1],
+                "rx_channels": [0, 1],
+                "if_freq": [200000, 250000],
+                "tx_gain": [45, 45],
+                "rx_gain": [35, 35]
+            }
+        }
+    }
+}

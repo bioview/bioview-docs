@@ -1,64 +1,27 @@
 # Installation
 
-!!! tip "Upgrading BioView"
-    Whenever a new version of BioView is released, you can simply use a new installer to upgrade in-place.
+Installing BioView is rather easy... all you really should need to do is [download the correct installer](https://en.wikipedia.org/wiki/User_error) for your system using one of the links below -
 
-## Downloads
+| OS | File | Additional Instructions |
+| --- | --- | --- |
+| Windows 11 (x64) | `BioView-Setup-win64.exe` | As easy as click and run :) |
+| macOS (Apple Silicon) | `BioView-macOS.dmg` | Drag every app in the disk image to Applications. |
+| Linux (x64) | `BioView.flatpak` | Most distros have a suitable app store that will launch the installer on click but if not, you can just ```flatpak install BioView.flatpak``` |
 
-Pre-built binaries are built using GitHub CI/CD and available on the [Releases](https://github.com/bioview/bioview-installer/releases) page. Download the installer corresponding to your operating system. *If your OS warns about BioView being a potentially harmful file, allow it to run anyway. We are working on getting code-signing certificates being made available to us.*
+*Note that installers are not yet code-signed (we are working on it!), so Windows SmartScreen and macOS Gatekeeper may warn about them. Choose to run or open the file anyway.*
 
-!!! info "Note"
-    Unless you are a developer, you should be using one of these pre-built installers since they come with all dependencies and drivers bundled in.
+!!! info "Dependencies"
+    Installers have been built to include everything needed to interface with supported firmware. However, this does require you to have drivers installed for the hardware you want to use *(basically, if your devices can't be identified by your PC, they won't be identified by BioView as well)*.
 
-## Supported Platforms
+### Driver Requirements
 
-BioView itself imposes no operating system requirement. Device drivers, on the other hand, may have OS restrictions, listed below. 
+Based on the current [supported devices](), the following drivers may be needed to be installed. Further, depending upon licensing and manufacturer availability, not every hardware device may work on all operating systems.
 
-| Platform | USRP | BIOPAC | Microphone |
-| --- | --- | --- | --- |
-| Windows 11 (x64) | Yes | Yes | Yes |
-| Linux (x64) | Yes | No | Yes |
-| macOS (Apple Silicon) | Yes | No | Yes |
+| Device Type | Driver Source | Supported Operating Systems |
+| --- | --- | --- |
+| NI USRP | [Ettus](https://files.ettus.com/manual/page_install_binary.html) | Windows, macOS, Linux |
+| BIOPAC | [BIOPAC Hardware API](https://www.biopac.com/product/api-biopac-hardware/) | Windows |
+| Microphone |  | Windows, macOS, Linux |
 
-## Hardware drivers
-
-### Ettus USRPs
-
-BioView drives Ettus USRPs through UHD's Python bindings. Please follow the instructions below to setup UHD so that BioView can recognize it.
-
-!!! warning "UHD Version"
-    BioView is built against **UHD 4.10.0.0**, ensure that is the version you install. 
-
-=== "Ubuntu / Debian"
-
-    ```bash
-    sudo apt update
-    sudo apt install libuhd-dev uhd-host python3-uhd
-    sudo uhd_images_downloader          # FPGA images
-    ```
-
-    `python3-uhd` installs into the system interpreter. A virtual environment
-    created with `--system-site-packages` can see it; one created without cannot.
-
-=== "Windows"
-
-    The Ettus installer supplies `libuhd`, [the bindings and the FPGA images](https://files.ettus.com/binaries/). USB-attached USRPs also need a WinUSB driver binding, which can be acquired from the Ettus installer.
-
-=== "macOS"
-
-    No wheel exists. Build UHD from source with the Python API enabled:
-
-    ```bash
-    brew install cmake boost libusb ninja pkg-config
-    cmake -DENABLE_PYTHON_API=ON ...
-    ```
-
-    `bioview-installer/scripts/build_macos.sh` does exactly this for the release
-    bundle and is the reference for the flags that work.
-
-### BIOPAC Hardware API
-
-!!! info "Distribution"
-    BIOPAC MP36, MP150 and MP160 units are driven through the BIOPAC Hardware API (BHAPI) which must be purchased from BIOPAC Systems Inc. and installed with its own installer. BioView will **never** ship those files.
-
-`mpdev.dll` needs to be discoverable — in the working folder, on `PATH`, on the OS install drive, or at an explicit `mpdev_path` in the configuration.
+!!! info "Usability" 
+    Note that not having a driver will not prevent BioView from functioning... it will just not acquire data from those devices.

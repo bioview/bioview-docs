@@ -1,0 +1,29 @@
+{
+    "Experiment": {
+        "type": "EXPERIMENT",
+        "enable_save": true,
+        "save_dir": "C:/study/recordings",
+        "file_name": "P01.bvr",
+        "display_sources": ["BIOPAC: ECG", "BIOPAC: Resp"],
+        "routines": [
+            {"label": "Baseline", "duration": "5m"},
+            {
+                "label": "PacedBreathing",
+                "duration": "3m",
+                "instruction": {
+                    "type": "text",
+                    "file": "instructions/paced_breathing.txt",
+                    "font_size": 40,
+                    "per_line_duration": "5s"
+                }
+            }
+        ]
+    },
+    "BIOPAC": {
+        "type": "BIOPAC",
+        "model": "MP36",
+        "sample_rate": 1000,
+        "channels": [1, 1, 0, 0],
+        "labels": ["ECG", "Resp"]
+    }
+}

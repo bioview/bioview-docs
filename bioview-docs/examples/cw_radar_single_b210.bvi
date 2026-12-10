@@ -1,0 +1,28 @@
+{
+    "Experiment": {
+        "type": "EXPERIMENT",
+        "enable_save": true,
+        "save_dir": "./recordings",
+        "file_name": "vitals.bvr",
+        "display_sources": ["RF: Tx1Rx1", "RF: Tx1Rx1_Phase"]
+    },
+    "RF": {
+        "type": "USRP",
+        "signal_scheme": "cw",
+        "sample_rate": 1000000,
+        "carrier_freq": 915000000,
+        "components": ["amplitude", "phase"],
+        "save_downsample_factor": 100,
+        "display_downsample_factor": 10,
+        "hardware": {
+            "MyB210": {
+                "tx_channels": [0],
+                "rx_channels": [0],
+                "if_freq": [100000],
+                "if_filter_bw": 5000,
+                "tx_gain": [50],
+                "rx_gain": [40]
+            }
+        }
+    }
+}

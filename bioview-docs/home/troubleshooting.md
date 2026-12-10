@@ -1,54 +1,146 @@
 # Troubleshooting
 
-If you encounter errors while using BioView clients, your best first bet is to look at  ```server.log``` in the BioView cache directory, where all records are logged. If you can debug using this log, great. If not, [raise an issue](/contributing/bug-report). 
+The server log provides the starting point for diagnosing acquisition problems.
+It is stored as `server.log` in the user's `.bioview` directory
+(`C:\Users\<you>\.bioview` on Windows and `~/.bioview` elsewhere). Identify the
+messages recorded when the problem occurred, then follow the relevant checks
+below. Include these messages when submitting a
+[bug report](../contributing/reporting.md).
 
-Below are some common errors that you may encounter, along with potential fixes.
+## Networking issues
 
-## Networking Issues
+### The status bar says "BioView Server Disconnected"
 
-### Client status bar says "Server Disconnected"
+The Monitor and Configurator normally start or reuse a local server. If the
+status remains disconnected, check the log for a startup or connection error.
+Another program may be using the control or data port (8998 and 8999 by default).
 
-Whenever a client window is launched, a localhost server is automatically spawned in the background. If you are seeing this error, it means that either this server died or could never get connected at the specified ports. This may happen if another process in the OS is using the server ports. By default, BioView spawns servers and clients to connect using port 8998 and 8999. If these are being used by another process, consider launching BioView with a different port.
+To use different ports, launch BioView with:
 
-## Driver Issues
+```bash
+bioview --control-port 9998 --data-port 9999 study.bvi
+```
+
+If you disconnected deliberately, reconnect from the server selector. The app
+does not automatically undo a manual disconnection.
+
+### A server on another computer is not found
+
+The scan checks local networks, up to a /24 on each. A server on another subnet
+or behind a VPN may not appear. Use the keyboard button beside the scan button
+and enter the server's address or hostname.
+
+If it still does not answer, check that:
+
+1. the server is running on the acquisition computer;
+2. its admission settings allow your computer to connect;
+3. its firewall allows the selected control and data ports.
+
+See [recording from another computer](../guide/remote.md).
+
+### The recording is not in the folder I chose
+
+**Save Path** refers to a folder on the computer running the server. If that
+folder does not exist, the server falls back to its working folder. The
+Monitor's log reports the fallback and names the recording when it starts.
+
+## Driver issues
 
 ### BIOPAC device fails to initialize
 
-This is a fairly common error which occurs because Windows Memory Integrity refuses to allow ```mpdev.dll```, the BIOPAC driver, to load. This can be fixed by going to Windows Security, turning Memory Integrity off, and rebooting.
+Check the actual error first; initialization can fail for several reasons.
+
+* **The DLL cannot be found:** install BIOPAC's Hardware API and set `mpdev_path`
+  to the installed `mpdev.dll` if it is not on `PATH`.
+* **The unit is busy:** close other programs using it, including AcqKnowledge or BSL.
+* **The model or connection is wrong:** check `model`, `port`, and
+  `connection_type` against your unit.
+* **Windows reports a blocked driver:** check Device Manager and the Windows
+  Security message. Memory Integrity can block an incompatible driver; confirm
+  that this is the reported cause before changing the system configuration.
+  On a managed computer, involve the administrator responsible for that policy.
+
+The [BIOPAC guide](../guide/devices/biopac.md) covers setup and device codes.
 
 ### uhd was not found
 
-This error occurs if you have not installed the UHD drivers from Ettus' official website, or if there is a version mismatch among the driver version installed and the driver version expected by BioView. Follow [install instructions](/setup/installation) to fix this.
+The installers include UHD. When running from source, check that UHD 4.11's
+Python bindings are installed in the same environment as BioView. See
+[running from source](installation.md#running-from-source).
 
 ### USRP device not found
 
-There are 2 cases for this issue to arise -
+1. Check the radio's power and USB or network connection. Then press **Discover
+   Devices** in the Configurator on the computer running the server.
+2. Use the name shown by that Configurator in your `.bvi`. BioView aliases are
+   stored per computer, so a name assigned on another machine may not exist here.
+3. For a networked radio, check the host's subnet and UDP connectivity. See
+   [networked radios](../guide/devices/usrp.md#networked-radios).
 
-1. **The device is not connected.** *I suppose the fix for this is self-explanatory.*
-2. **The device name was recently changed.** Often when we rename a USRP using Configurator, it only properly kicks in with unplugging and replugging the device back in. *[This may be relevant](https://www.youtube.com/watch?v=nn2FB1P_Mn8).*
+### A USRP refuses to open over its FPGA or firmware
 
-## Performance Issues
+An N2xx or X3xx stores images in flash that must match the UHD version BioView
+uses. Follow the device-specific commands named in the error. See
+[FPGA images](../reference/usrp.md#fpga-images).
+
+## Performance issues
 
 ### The plot scrolls too slowly
 
-The x-axis is drawn from the *nominal* sample rate, so a plot that scrolls at half speed means the acquisition path is only achieving half the requested rate.
+The time axis uses the advertised sample rate. If acquisition delivers fewer
+samples than expected, the trace can appear to advance slowly.
 
-For BIOPAC this is almost always the per-sample polling fallback: if the DLL cannot start the acquisition daemon behind `receiveMPData`, a Python loop plus a driver round-trip per sample cannot keep up at 1 kHz. BioView measures the achieved rate in that path and warns when it drifts. See [BIOPAC](../reference/biopac.md).
+For BIOPAC, check for a warning about the per-sample polling fallback. A Python
+loop and driver call per sample may not keep up at the requested rate. Try a
+lower sample rate or check the Hardware API setup. See
+[BIOPAC timing and performance](../guide/devices/biopac.md#if-the-plot-scrolls-slowly).
 
 ### Data drops
 
-Since all streaming queues (saving and display) are bounded, constrained hardware may experience data drops. If drops are being sustained on the save queues, it implies disk I/O bottlenecks so... just use an SSD. If drops are being sustained on the display queue, it implies the networking stack is constrained (if using multiple devices) or the CPU is unable to keep up.
+Find the queue named in the log. It identifies the path falling behind, rather
+than proving one particular hardware fault.
+
+| Where chunks are dropped | What to check | Effect |
+| --- | --- | --- |
+| Raw USRP receive queue | Processing load and acquisition settings | Samples can be lost before saving or display. |
+| Save queue | Disk activity, the destination drive, and recorder load | Missing saved chunks appear as gaps in the recording. |
+| Display or shared data queue | Network throughput and display load | Live plots lose chunks; a display-only drop does not remove saved samples. |
+
+For display problems, try fewer plots, a shorter display duration, or a lower
+USRP display rate. For persistent save drops, check storage throughput and the
+saved rate. The [streaming path](../architecture/streaming.md) explains the
+separate queues and their drop policies.
 
 ### High CPU utilization
 
-If you notice CPU utilization to be too high, reduce the plot grid size and/or the display duration and/or lower the display rate. Since we only continuously process data being displayed, CPU usage scales with the number of open display plots.
+Try fewer plots or a shorter display duration to reduce GUI work. For a USRP,
+increasing `display_downsample_factor` reduces the display stream without
+changing the recorded rate.
 
-## Data Integrity Issues
+Device processing and saving continue even when a source is not plotted.
+If backend processing is the bottleneck, review the acquisition settings and
+number of measurement channels rather than only the plot layout.
+
+## Data integrity issues
 
 ### Incorrect microphone recording
 
-Windows enumerates loopback inputs ("Stereo Mix", "What U Hear") alongside real microphones. During a routine, using a loopback device as microphone input may cause the instruction audio being recorded rather than the participant. While BioView tries to skip loopbacks by name and inform the user about what inputs are being taken, specifying the audio input device by name in ```.bvi``` configuration is a much more concrete fix. See [microphone reference](../reference/microphone.md) for more details.
+A loopback input such as **Stereo Mix** or **What U Hear** records the computer's
+output, which may include participant instructions. Choose the intended input
+by name in the `.bvi`, then preview the signal before recording. See
+[choosing the input](../guide/devices/microphone.md#choosing-the-input).
 
 ### Spikes in the displayed data
 
-Filtering edge effects can arise if the receive buffer is small and show up as spikes. Increase the receiver frame buffer fixes this.
+For a USRP, check whether the spikes line up with receive-buffer boundaries or
+with a loss warning. Small buffers can make filtering edge effects visible;
+review `num_recv_frames` in `device_args` and the
+[USRP backend notes](../reference/usrp.md). A spike alone does not establish the cause.
+
+## Performance considerations
+
+* Allow processing capacity for every acquired channel, not just the visible plots.
+* Check sustained storage throughput when choosing a saved rate.
+* Bounded queues limit backlog. They can drop data when a consumer falls behind;
+  they do not guarantee a lossless recording.
+* Start with the defaults, then change rates and decimation to suit the study.

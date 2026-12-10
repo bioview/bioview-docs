@@ -1,0 +1,23 @@
+<figure class="acquisition-flow" aria-label="Recording across three processes">
+  <div class="acquisition-flow-title">From Start to the first samples</div>
+  <div class="acquisition-lanes">
+    <span>Monitor<small>Window process</small></span>
+    <span>Server<small>Acquisition host</small></span>
+    <span>Backend<small>Per device group</small></span>
+  </div>
+  <ol class="acquisition-sequence" aria-label="Control and sample paths">
+    <li data-leg="network"><span>Start request</span><i></i><small>Monitor to server, control TCP</small></li>
+    <li data-leg="device"><span>Start group</span><i></i><small>Server to backend, command queue</small></li>
+    <li data-leg="device" data-return><span>Group ready</span><i></i><small>Backend to server, response queue</small></li>
+    <li data-leg="network" data-return><span>Recording path</span><i></i><small>Server to Monitor, control reply</small></li>
+    <li data-leg="device" data-return data-stream="save"><span>Save chunks</span><i></i><small>Backend to server, recording writer</small></li>
+    <li data-leg="device" data-return data-stream="display"><span>Display chunks</span><i></i><small>Backend to server, display queue</small></li>
+    <li data-leg="network" data-return data-stream="display"><span>Live plots</span><i></i><small>Server to Monitor, display TCP</small></li>
+  </ol>
+  <div class="acquisition-controls" hidden>
+    <button type="button" data-play>Play</button>
+    <button type="button" data-next>Next step</button>
+    <span data-position></span>
+  </div>
+  <figcaption>One initialized group is shown. Control requests and replies use port 8998 by default. During acquisition, save and display chunks travel independently. The server writes the recording locally and forwards display frames on port 8999.</figcaption>
+</figure>

@@ -1,17 +1,17 @@
 # BioView
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge&label=License&labelColor=%23084594&color=%234292c6)](https://www.gnu.org/licenses/gpl-3.0)
-[![Latest release](https://img.shields.io/badge/Release-0.9.8-green?style=for-the-badge&labelColor=%23005a32&color=%2341ab5d)](setup/downloads.md)
-[![Platforms](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-informational?style=for-the-badge&label=Platforms&labelColor=%234a1486&color=%236a51a3)](setup/downloads.md)
+BioView is a research tool focused at biomedical researchers for accurate data acquisition aimed at being GUI-first and provide high throughput with a low overhead. BioView is designed to be [easily extensible](architecture/adding-a-backend/) while providing guarantees on [data integrity](guarantees/integrity/), [synchronicity](guarantees/synchronicity/), and [safety](guarantees/safety/).
 
-BioView is a cross-platform data acquisition application for biomedical and human–computer interface instrumentation. It is designed to be hardware-agnostic, with the capability to drive instruments from National Instruments, BIOPAC Inc, and more to come. BioView is designed to be extensible and configurable via text-based descriptions, making it much more flexible than visual programming alternatives.
+Currently, BioView works with the following hardware acquisition systems *(additional systems will be implemented as need arises or you may submit your own implementations by [raising a pull request](contributing/guidelines))* -
 
-If you are looking to install BioView, head over to our instructions on [getting started](setup/downloads.md). Once installed, follow the [quick start](usage/quickstart.md) guide on setting up your projects.
+- Ettus Universal Software Radio Peripheral (USRP) devices
+- BIOPAC MP Series of Devices
+- Microphones/Speakers using OS-specific APIs
 
-## Citation
+Now that you're here, you might want to check out on [how to install BioView](home/installation) for your research or maybe [how to run your first experiment](guide/first-recording/)! Whatever it is that you are looking for, we hope you find it here... and if not, please [let us know](contributing/reporting/) so that we may improve these docs.
 
-BioView is an open-source software meant to help researchers acquire data seamlessly without worrying about too many setup details. If this work helps your research, please cite BioView using the following -
+### Legal Stuff 
 
-*Coming Soon*
+> If I have seen further than others, it is only because I was standing on the shoulders of giants - Isaac Newton
 
-BioView is freely distributed under the [GPL-v3.0 License](/about/license).
+We believe in an open Internet with a free flow of knowledge, which is why BioView is distributed under the [GNU General Public License v3](home/license.md). The software is provided as-is, without any warranties, but also without any restrictions so feel free to make your own modifications without concern *(just, you know, share them back to the public domain)*.

@@ -1,8 +1,9 @@
-# Channel maps and MIMO
+# Channel addressing and MIMO
 
-Several radios in one USRP group form a **virtual device**. Their channels are
-flattened into flat global Tx and Rx index spaces, in the order the devices
-appear in `hardware` and the order channels appear within each device.
+Multiple radios within a USRP group are represented as one **virtual device**.
+Transmit (Tx) and receive (Rx) channels are assigned global indices, first by the
+order of radios in `hardware` and then by each radio's local channel order. The
+channel map refers to these global indices.
 
 ```json
 "hardware": {
@@ -14,6 +15,8 @@ appear in `hardware` and the order channels appear within each device.
 gives global Tx `0, 1` on `MyB210_4` and global Tx `2` on `MyB210_7`; global Rx
 `0, 1` then `2, 3`. **Everything in `channel_map` is written in these global
 indices.**
+
+--8<-- "includes/diagrams/channel-map.html"
 
 ## Layouts
 
@@ -73,17 +76,14 @@ Both rows are demodulated together from the same chunk, so the phase is exactly
 the angle of the sample whose magnitude sits beside it — there is no second
 pass and no chance of the two drifting apart.
 
-!!! note "This is what gets recorded"
+!!! note "Streamed is not the same as recorded"
 
-    `display_sources` only decides which sources open a plot. The `.bvr` is
-    written from the streamed rows, so **a component that is not in
-    `components` is not in the recording** — there is no way to recover phase
-    afterwards from an amplitude-only file. `display_sources` can name a
-    subset; `components` cannot.
-
-The older `display_imaginary: true` swapped a group's single row from amplitude
-to phase. It still does when `components` is absent, and is equivalent to
-`"components": ["phase"]`. Prefer the explicit form.
+    `components` decides what is **streamed** and so what can be plotted;
+    `display_sources` decides which streamed sources open a plot. The recording is
+    written from the save stream, and with `save_both_components` (default true)
+    an amplitude-only group still saves amplitude **and** phase for every pair, as
+    paired records. Set `save_both_components: false` to record only the streamed
+    rows. See [What is streamed and what is recorded](configuration.md#what-is-streamed-and-what-is-recorded).
 
 Under `save_iq: true` the same two slots carry I and Q instead of magnitude and
 angle; the `_Phase` label then names the quadrature row.
@@ -103,6 +103,8 @@ DPIC inject Tx must sit on the *same* IF as the Tx it is cancelling — see
 
 ## Calibration reference rows
 
-When calibration is enabled with `record_reference`, the backend advertises an
-extra `CalRef_*` source per injecting Tx. Those rows go to the display as well
-as to disk, so the reference envelope can be watched live.
+While `calibration.record_reference` is true (the default), the backend advertises
+an extra `CalRef_Tx<n>` source per Tx in `calibration.inject_channels` (default
+`[0]`, so `CalRef_Tx1`), whether or not the calibration overlay is enabled. Those
+rows go to the display as well as to disk, so the reference envelope can be
+watched live. Set `record_reference` to false for a group that never calibrates.

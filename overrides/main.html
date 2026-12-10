@@ -1,10 +1,1 @@
 {% extends "base.html" %}
-
-{#
-  Announcement bar carrying the current release. `bioview_version` in mkdocs.yml
-  is bumped by release.sh with every other version stamp, so this cannot drift
-  behind the installers the way a hand-edited page does.
-#}
-{% block announce %}
-  The latest version of BioView is v{{ config.extra.bioview_version }}. Get it <strong><a href="{{ '/home/installation/' | url }}">here</a></strong>
-{% endblock %}

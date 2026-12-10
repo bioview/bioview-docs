@@ -1,10 +1,14 @@
 # DPIC: direct-path interference cancellation
 
-In a continuous-wave bistatic measurement the transmitter's direct path into the
-receiver dominates everything the target contributes. DPIC nulls it by radiating
-an anti-phase copy from a second transmitter.
+Direct-path interference occurs when energy from a transmitter reaches the
+receiver without interacting with the target of interest. This component may
+exceed the target return and limit the useful receiver range. Direct-path
+interference cancellation (DPIC) introduces a second transmit signal with an
+adjustable phase and amplitude to reduce the residual direct-path component.
 
 ## The model
+
+--8<-- "includes/diagrams/dpic-model.html"
 
 One Tx carries the measurement signal. Its direct path leaks into the Rx as a
 complex term `d`. A second ("inject") Tx radiates a copy of the **same** IF tone
@@ -15,14 +19,19 @@ residual at the receiver is
 r(w) = d + h*w
 ```
 
-`|r|` is sinusoidal in `phi` with a single minimum at `angle(-d/h)`, largely
-independent of `a`, and V-shaped in `a` once `phi` is fixed. Both axes are
-unimodal, which is what makes a coarse-to-fine bracket safe.
+For nonzero `d` and `h`, the residual magnitude is periodic in `phi` and has
+a minimum at `angle(-d/h)` for positive amplitude. At that cancelling phase,
+its dependence on amplitude is V-shaped. The search uses these relationships
+to narrow a coarse bracket before taking finer measurements.
 
 ## The search
 
-A direct port of the `Pig_2Ch_NCS_BIOPAC_BalanceSignal` LabVIEW VI. Four
-sweeps, in the VI's order:
+The search follows the four sweeps in the
+`Pig_2Ch_NCS_BIOPAC_BalanceSignal` LabVIEW VI:
+
+--8<-- "includes/diagrams/dpic-search.html"
+
+
 
 | # | Sweep | Range | Step | Points |
 |---|-------|-------|------|--------|
@@ -31,55 +40,48 @@ sweeps, in the VI's order:
 | 3 | Fine phase, around the phase from 1 | +/- 6 deg | 0.2 deg | 60 |
 | 4 | Fine amplitude, around the amplitude from 2 | +/- 0.05 | 0.001 | 100 |
 
-Each fine sweep spans exactly +/- one coarse step, so the coarse winner's
-bracket is covered whichever side the true minimum falls on. Every sweep takes
-the argmin of everything it measured -- it is not required to beat the seed.
+Each fine sweep spans +/- one coarse step around the coarse minimum, covering
+the corresponding bracket. The selected point is the minimum among the values
+measured during that sweep; it need not improve on the initial seed.
 
-Per-point dwell is the VI's too: **200 ms** on the coarse sweeps, **100 ms** on
-the fine ones, and **500 ms** after each sweep's winner is applied. These sit
-*on top of* the wait for fresh Rx chunks, not instead of it. Without them the
-whole search runs in a couple of seconds, each point on screen for a frame or
-two, and the characteristic rise-and-fall of the phase sweep never appears on
-the plot.
+Each coarse point dwells for **200 ms**, each fine point for **100 ms**, and
+applying a sweep's winner adds **500 ms**. These waits follow the wait for fresh
+receiver chunks. They give the hardware time to settle and make progress
+visible in the live plot.
 
-241 measurements per pair, ~53 s of them dwell and chunk waits. `time_budget_s`
+The default search takes 241 measurements per pair. Completion time also
+includes per-point dwell, fresh-chunk waits, and gain adjustment. `time_budget_s`
 caps the wall clock and is split across the pairs *on one radio* (see
 [Radios are balanced together](#radios-are-balanced-together)); the shipped
 configuration default is 120 s (the balancer class itself defaults to 300 s if
-no configuration says otherwise). A sweep that runs out of budget stops where it
-is and keeps the best point found so far, and says so — the result is then
-marked `truncated` and logged as a warning rather than passed off as a completed
-search.
+no configuration says otherwise). When a sweep reaches its time budget, it stops and retains the best measured
+point. The result is marked `truncated` and logged as a warning to distinguish
+it from a completed search.
 
-The VI's Rx-gain step ("tune Rx gain to a DC value of ~0.5") runs on either
-side of the search, through the channel's `auto_gain_rx` callback: before,
+The VI's gain step ("tune Rx gain to a DC value of ~0.5", the
+[gain stage](#gain-stage) below) runs on either side of the search: before,
 because a null search is meaningless if the direct path sits in the noise
 floor; and again after, because the null leaves the Rx far below its operating
-point. `min_metric` is recorded before the second call, so the reported null
+point. `min_metric` is recorded before the second run, so the reported null
 depth compares two measurements at one gain setting.
 
-Two deliberate departures from the VI:
-
-* The VI waits a fixed 100-200 ms per point for the Rx to catch up. Here every
-  measurement instead blocks for chunks captured *after* the change (see
-  "Stale reads" below), which is both faster and exact.
-* The VI adjusts the measure Tx's analog gain in lockstep with the Rx gain.
-  `_auto_gain_rx` moves the Rx gain only, by a proportional
-  `20*log10(target/level)` correction rather than the VI's +/-1 dB ladder.
+One deliberate departure from the VI: the VI waits a fixed 100-200 ms per point
+for the Rx to catch up. Here every measurement instead blocks for chunks
+captured *after* the change (see "Stale reads" below), so a measurement is not taken from a queued chunk captured under the old setting.
 
 ## Gain stage
 
-Before the search and again once the path is nulled, the balancer walks the
-level into range the way the VI does: **the measure Tx's analog gain and the
+Before and after the cancellation search, the balancer adjusts the measurement
+level using the VI's procedure: **the measure Tx's analog gain and the
 measure Rx's gain move together, 1 dB at a time**, with a 250 ms settle, until
-the measured amplitude sits inside `amp_target ± amp_tolerance`. Raising Rx
+the measured amplitude sits inside `amplitude_target ± amplitude_tolerance`. Raising Rx
 gain alone would lift the noise floor with the signal; raising the measurement
 Tx as well lifts the direct path that is about to be cancelled.
 
 The VI's loop is unbounded. `max_gain_steps` bounds it here, and the ladder
 also stops when both gains are already against the end of their range, so a
-level that can never be reached (a dead path, a disconnected antenna) fails
-instead of spinning.
+unreachable target, such as one caused by a disconnected antenna, produces a
+failure rather than an indefinite gain-adjustment loop.
 
 A backend with no analog gain control -- the simulator -- leaves the gain
 accessors unset and the stage is skipped.
@@ -93,18 +95,21 @@ panel writes the values into the matching spin boxes: IF phase and amplitude
 for the inject Tx, Tx gain for the measure Tx, Rx gain for the measure Rx. The
 Balance button carries the stage, e.g. *coarse phase 12/60*.
 
-The panel does not echo these back to the server -- they are values the server
-just set, and sending them back would have the UI fighting the search.
+The panel updates these controls without issuing new parameter commands. This
+prevents reflected progress values from competing with the balancer's own
+updates.
 
 ## Running it
 
-A balance is asynchronous at every layer, because it drives hardware for a
-minute or more and nothing else may wait on it. The backend child runs the
-search on its own thread so its command loop keeps answering Stop and Shutdown;
-the server acknowledges the command and publishes the outcome for polling; the
-client dispatches it to a worker thread and polls once a second, leaving the
-GUI thread and the control socket free. Only one balance runs at a time -- a
-second is refused, not queued.
+A balance can take a minute or more, so it runs asynchronously:
+
+1. The backend starts a search thread while its command loop continues answering
+   Stop and Shutdown.
+2. The server acknowledges the request, then publishes progress and the result
+   through `GET_DEVICE_STATUS`.
+3. A client worker polls every 0.5 seconds and updates the panel through Qt signals.
+
+Only one balance runs at a time; a second request is refused rather than queued.
 
 Stopping the stream (or disconnecting, or shutting down) **aborts** a running
 balance. `DpicBalancer.should_abort` is consulted at every sweep point, so the
@@ -131,12 +136,10 @@ is actually driven at.
 
 ## Reporting
 
-Every outcome carries a reason, including "it did not run". `_run_dpic_balance`
-returns `{"ok", "message", "results"}`; the IPC layer replies `ERROR` when `ok`
-is false and the server forwards the backend's own message. Returning `None` on
-the early-outs -- no pairs configured, processing worker not started -- used to
-be answered as `SUCCESS`, so the Monitor reported "DPIC balance complete" in a
-couple of milliseconds while nothing had been driven.
+Every outcome carries a reason. `_run_dpic_balance` returns
+`{"ok", "message", "results"}`; the IPC layer replies `ERROR` when `ok` is false,
+and the server forwards the backend's message. No configured pairs or a missing
+processing worker therefore produces an error rather than a successful balance.
 
 Each sweep records a `DpicStage`: points planned, visited, and measured, plus
 its winner and elapsed time. These are logged at debug level per pair, so a
@@ -159,8 +162,8 @@ against it is noise by construction. `resolve_channel_map` drops both, matching
 the Rx on `(device, channel)` from the registry rather than on index, and the
 Configurator's channel-map matrix resizes as pairs are added and removed.
 
-`custom` layouts are left alone -- the pairs are written out one by one, so the
-author has said exactly what they want.
+`custom` layouts retain their explicitly listed pairs, since those entries
+define the requested measurements directly.
 
 ## Same IF, always
 
@@ -169,13 +172,21 @@ chain band-pass filters around the measure Tx's IF, so an inject Tx placed on a
 different IF is rejected by that filter and can never cancel the direct path,
 whatever weight the solver picks.
 
+## Same clock, always
+
+The inject Tx must also be locked to the measure Rx's clock, or its tone drifts
+against the direct path and no fixed weight holds a null. Every Tx on the Rx's
+own radio qualifies; a Tx on another radio qualifies only when both radios take
+an external reference (`"clock": "external"`). The Configurator's inject list
+offers only those Tx for the chosen measure Tx and Rx, and the server logs an
+error for a loaded loop that breaks the rule.
+
 ## Stale reads
 
 The Rx path buffers deeply — roughly 20 packets plus whatever is queued — so a
 value read immediately after a phase or amplitude change still describes the
 *old* setting. Each measurement carries a sequence number, and the balancer
-waits for a measurement taken strictly after its last change. Skipping that
-biases every step of the search.
+waits for a measurement taken strictly after its last change. Using a measurement from before the update would bias the search.
 
 The metric is always the normalized mean baseband magnitude. It must not be
 derived from the first stored component: under `save_iq` that is `mean(Re{·})`,
@@ -183,10 +194,6 @@ a signed quantity whose minimum is the most negative excursion rather than a
 null.
 
 ## Radios are balanced together
-
-Every cancellation loop in a device group used to be balanced one after
-another, with the time budget divided between all of them: a four-radio group
-waited four times as long *and* gave each search a quarter of the budget.
 
 The loops on different radios are physically independent — separate Tx chains,
 separate Rx chains — so `balance_all` groups them into one lane per radio,
@@ -198,9 +205,9 @@ whole of it.
 Which radio a loop belongs to is `DpicChannel.device`, taken from the inject
 Tx: that is the channel the search actually drives.
 
-Set `"parallel_devices": false` for a rig where the radios are *not* in fact
-independent — a shared LO, a shared antenna — in which case the old serial
-behaviour is what is wanted.
+Set `"parallel_devices": false` when radios share components, such as a local
+oscillator or antenna, that prevent independent adjustment. Their loops then run
+sequentially.
 
 Results are re-ordered into the configuration's pair order on the way out,
 whichever lane finished first, so the log, the report and the saved
@@ -216,14 +223,14 @@ whichever lane finished first, so the log, the report and the saved
 },
 "dpic_balance": {
   "auto_on_start": false,
-  "amp_target": 0.5,
+  "amplitude_target": 0.5,
   "settle_time_s": 0.02,
   "time_budget_s": 120.0,
   "coarse_phase_step_deg": 6.0,
-  "coarse_amp_step": 0.05,
+  "coarse_amplitude_step": 0.05,
   "coarse_probe_amplitude": 0.1,
   "phase_step_deg": 0.2,
-  "amp_step": 0.001,
+  "amplitude_step": 0.001,
   "parallel_devices": true
 }
 ```
