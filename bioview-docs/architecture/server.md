@@ -2,6 +2,8 @@
 
 `bioview.server.server.Server` runs on the computer attached to the instruments. It accepts control commands on TCP port 8998 and sends display data on port 8999 by default. The server coordinates acquisition and owns the recording file. Each backend opens the hardware for one device group.
 
+--8<-- "includes/diagrams/acquisition-server.html"
+
 ```bash
 bioview-server --local --control-port 8998 --data-port 8999
 bioview-server --exit-when-idle 20

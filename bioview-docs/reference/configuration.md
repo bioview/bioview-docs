@@ -23,7 +23,7 @@ Two places in `bioview.datatypes.configuration` describe every key, and
 * each configuration class's `BASE_<TYPE>_CONFIG` (defaults) and `KNOWN_KEYS`
   (what the class reads), used when the Monitor or server parses a file;
 * `schema.py`'s `BlockSchema` per type: every user-facing key with its kind,
-  default and help text, used by the [BVI Editor](../guide/bvi-editor.md) and to
+  default and help text, used by the [BVI Editor](../apps/bvi-editor.md) and to
   generate the [tables below](#every-key).
 
 A setting's default in the schema is taken from the `BASE_…` dict where one
@@ -84,10 +84,7 @@ none of them is logged as a warning rather than silently falling back.
 
 ### Group keys and radio keys
 
-`hardware` maps radio names to per-radio dicts. Several radios form one
-**virtual device**: their channels are flattened into global Tx and Rx indices in
-the order the radios appear, and `channel_map` is written in those global indices
-(see [Channel maps](channel-map.md)).
+`hardware` maps radio names to per-radio dicts. The [USRP channel map](usrp.md#channel-addressing-and-mimo) uses global Tx and Rx indices across the group.
 
 Radio keys (`RADIO_KEYS`: channels, subdevs, gains, amplitudes, phases, IFs,
 antennas, `device_args`, `clock`, `pps`, `serial`) may be given per radio or once

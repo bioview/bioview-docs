@@ -1,4 +1,6 @@
-# The Configurator
+# Configurator
+
+![](/assets/configurator-showcase.svg)
 
 Use the Configurator to find the inputs available on an acquisition computer. For a USRP study, assign each radio a name here and use that name in the study configuration.
 

@@ -1,6 +1,6 @@
 # Writing a .bvi file
 
-Write a `.bvi` file to specify which devices take part in a study, what to show during acquisition and where to save the recording. Use the [BVI Editor](bvi-editor.md) or edit the JSON directly. The [examples](examples.md) include complete files for individual devices and multimodal studies.
+Write a `.bvi` file to specify which devices take part in a study, what to show during acquisition and where to save the recording. Use the [BVI Editor](../apps/bvi-editor.md) or edit the JSON directly. The [examples](examples.md) include complete files for individual devices and multimodal studies.
 
 ## The shape of a file
 
@@ -133,7 +133,7 @@ A short version of each:
     }
     ```
 
-    `hardware` lists your radios by the name the [Configurator](configurator.md)
+    `hardware` lists your radios by the name the [Configurator](../apps/configurator.md)
     shows. Lists such as `tx_gain` have one value per channel.
 
 === "BIOPAC"

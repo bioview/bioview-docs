@@ -1,5 +1,7 @@
 # Recording from another computer
 
+![](/assets/server-showcase.svg)
+
 Run the Server on the computer attached to the instruments and the Monitor on the operator's computer. The study's recording folder must be accessible to the Server. Participant instructions play on the computer running the Monitor.
 
 --8<-- "includes/diagrams/remote.html"

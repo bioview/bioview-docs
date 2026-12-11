@@ -1,6 +1,6 @@
 # Example configurations
 
-Download a `.bvi` for the instruments in your study and open it in the [BVI Editor](bvi-editor.md). Set `save_dir` to a folder on the acquisition computer, choose a `file_name` for the session and replace the radio names under `hardware` with those shown in the [Configurator](configurator.md). For a routine, supply the instruction files referenced by the example.
+Download a `.bvi` for the instruments in your study and open it in the [BVI Editor](../apps/bvi-editor.md). Set `save_dir` to a folder on the acquisition computer, choose a `file_name` for the session and replace the radio names under `hardware` with those shown in the [Configurator](../apps/configurator.md). For a routine, supply the instruction files referenced by the example.
 
 ## Physiology
 

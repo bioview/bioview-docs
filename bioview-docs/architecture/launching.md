@@ -2,8 +2,8 @@
 
 The launcher selects an application from `--role` or the suffix of the supplied
 file. Before opening the Monitor or Configurator, it also locates an existing
-local server or starts one. The Editor and Viewer operate directly on files and
-do not require an acquisition server.
+local server or starts one. The Editor, Viewer and Bug Reporter open local
+files independently of the server.
 
 | Role | What it does |
 | --- | --- |
@@ -12,6 +12,7 @@ do not require an acquisition server.
 | `viewer` | Opens the Viewer; no server needed. |
 | `editor` | Opens the BVI Editor; no server needed. |
 | `server-app` | Opens the windowed server app. |
+| `bug-reporter` | Opens saved run logs and log storage settings. |
 | `server` | Runs a headless server, either directly or as a child started by the launcher. |
 
 ## Entry points
@@ -23,6 +24,7 @@ bioview-configurator     # Configurator
 bioview-viewer           # Viewer
 bioview-editor           # BVI Editor
 bioview-server-app       # Server app
+bioview-bug-reporter     # Bug Reporter
 bioview-server           # headless server
 
 python -m bioview.launcher --role monitor
@@ -57,7 +59,7 @@ uses `SO_EXCLUSIVEADDRUSE` on Windows and the corresponding socket behavior
 on POSIX systems.
 
 If no server answers, the launcher retries the spawn once. If that also fails,
-it shows a dialog pointing to `server.log` and does not open the acquisition window.
+it shows a startup error with directions to the Bug Reporter.
 
 ## Keeping the server alive
 
@@ -110,6 +112,8 @@ continuing without it, or quitting.
 
 ## Server logs
 
-A GUI-spawned server is detached and windowless, so its stdout and stderr are
-redirected to `server.log` in the BioView cache directory. Start there when a device will not initialize; it contains server and backend
-messages that may not be visible in the window.
+Each server run writes a timestamped log with server and backend messages.
+When the Monitor or Configurator starts a local server, it also captures stdout
+and stderr in a **Server console** log. This can contain driver output or an
+error that occurred before Python logging started. See
+[Collect logs with BioView Bug Reporter](../contributing/reporting.md#collect-logs-with-bioview-bug-reporter).

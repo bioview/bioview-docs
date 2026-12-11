@@ -60,7 +60,7 @@ Indices in configuration are 0-based; labels shown to people are 1-based.
 | Recording | `<file_name>.bvr`; a routine adds `_<label>`; an existing name gets `_2`, `_3` … |
 | Processed recording | `<name>_Processed.bvr` beside the original (`formats.processed_path_for`). |
 | Configuration backup | `<name>.bvi.bak`, written before every save from the Monitor or the BVI Editor. |
-| Per-machine state | `~/.bioview/`: `server.log`, `usrp_serial_numbers`, `usrp_device_aliases`, `mpdev_path`. |
+| Per-user state | `~/.bioview/` holds `log-settings.json`, `usrp_serial_numbers`, `usrp_device_aliases` and `mpdev_path`. Run logs are in `logs/` by default and can be moved to a different folder for future runs. |
 
 ## Recording format fields
 

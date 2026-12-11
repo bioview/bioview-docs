@@ -1,10 +1,10 @@
-# Technical Docs
+# Architecture
 
 Follow a recording from the Monitor to the instrument and back. The Monitor requests acquisition, the backend collects samples, and the server writes the recording and sends a separate stream for live display.
 
 --8<-- "includes/acquisition-flow.html"
 
-## Architecture
+## Components and extensibility
 
 What needs to change to support a new instrument? Start with [component responsibilities](components/index.md), then follow the [backend implementation guide](adding-a-backend.md) from device discovery to the first recorded channel.
 

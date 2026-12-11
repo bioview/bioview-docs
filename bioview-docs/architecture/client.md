@@ -2,6 +2,8 @@
 
 The Monitor and Configurator use `bioview.client.handler.Client` to discover servers and manage a session. Commands travel over the control connection. A separate receiver, `DataStreamer`, reads the display stream, so waiting for samples does not block the interface.
 
+--8<-- "includes/diagrams/acquisition-client.html"
+
 ## Discovery and control
 
 The client probes local network addresses using a bounded thread pool. Once connected, it can request discovery, initialize device groups and send parameter updates. A Monitor also supplies the save target and routine label when it starts acquisition.
@@ -31,19 +33,10 @@ separately.
 
 ## Monitor
 
-`bioview.monitor.BioViewMonitor` is the acquisition window: the plot
-grid, the settings panel, the log, the status bar and the routine controls.
-
-* Data arrives as `(data, sources)` over a **queued** connection, so bursts are
-  marshalled to the UI thread one event at a time and never re-enter the
-  receiving path.
-* Plot-source updates preserve existing selections. If the advertised source
-  list changes, for example when a BIOPAC channel is enabled, removed sources
-  release their grid cells while retained sources remain selected.
-* Sources are named `Device: Source` (for example `BIOPAC: Ch1`,
-  `USRP: Tx1Rx1`) everywhere they appear. Channel labels are only unique within
-  a device, so a bare label is ambiguous as soon as two devices stream at once.
-  The plot title carries exactly the name the selector shows.
+`bioview.monitor.BioViewMonitor` receives `(data, sources)` through a queued
+Qt signal. The UI thread handles each update in its event loop, independently
+of the socket receiver. See [Monitor](../apps/monitor.md#plot-sources) for
+source labels, selection and plot layout.
 
 ### Routine instructions
 

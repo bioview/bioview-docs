@@ -1,4 +1,4 @@
-# Architecture
+# Components and extensibility { #architecture }
 
 A study specifies device groups by name and type. The server resolves each type to a backend and gives the group its own process. A radio backend can tune several transmitters and demodulate their signals, while a microphone backend reads a single audio input. Both expose the same operations to the server and describe their output as channels of sampled data.
 
@@ -30,7 +30,7 @@ BioView is one package, `bioview`, under `src/`. The apps sit at its root.
 | Module or subpackage | Contents |
 | --- | --- |
 | `launcher` | The one entry point: picks the app from `--role` or a document's suffix, and makes sure a server exists for apps that need one. |
-| `monitor`, `configurator`, `viewer`, `editor`, `server_app` | The five apps. |
+| `monitor`, `configurator`, `viewer`, `editor`, `server_app`, `bug_reporter` | The app entry modules. |
 | `ui` | Qt widgets shared by the apps, and the theme (`ui/theme.py`). |
 | `client` | The Monitor's and Configurator's connection to a server: `Client`, its workers, local-server lifetime. |
 | `server` | The headless server, the `Backend` base classes, the USRP, BIOPAC and microphone backends, and the shared save/display workers. |

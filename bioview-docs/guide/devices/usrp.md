@@ -13,12 +13,12 @@ defaults and BioView tells you which settings to supply.
 ## Setting up
 
 1. Install BioView. The installers include the USRP driver (UHD 4.11) and the
-   B2xx firmware; see [Installation](../../home/installation.md) if you run from
+   B2xx firmware; see [Installation](../../installation.md) if you run from
    source.
 2. **USB radios (B2xx)**: plug in, preferably to a USB 3 port. On Windows the
    Ettus USB driver must be installed once.
 3. **Networked radios (N2xx, X3xx, N3xx)**: see [below](#networked-radios).
-4. Open the [Configurator](../configurator.md) and give each radio a name.
+4. Open the [Configurator](../../apps/configurator.md) and give each radio a name.
 
 ### Networked radios
 
@@ -72,7 +72,7 @@ streamed and recorded unless you set `"calibration": {"record_reference": false}
 | `display_downsample_factor` | Plots thin the recorded rate by this again. Does not affect the file. | 10 (1 kHz) |
 | `components` | What each pair plots: `["amplitude"]` or `["amplitude", "phase"]`. | amplitude |
 | `clock`, `pps` | `"internal"`, `"external"` or `"gpsdo"` reference. | internal |
-| `channel_map` | Which pairs are measured; see [Channel maps](../../reference/channel-map.md). | every Tx with every Rx |
+| `channel_map` | Which pairs are measured. See [Channel addressing and MIMO](../../reference/usrp.md#channel-addressing-and-mimo). | every Tx with every Rx |
 
 ### Per-radio settings (under `hardware`)
 
@@ -89,7 +89,7 @@ A single number instead of a list applies to every channel.
 | `tx_phase` | Static phase, degrees. | 0 |
 | `rx_antenna`, `tx_antenna` | Ports. | `RX2`, `TX/RX` |
 
-The [BVI Editor](../bvi-editor.md) shows every other setting (filters,
+The [BVI Editor](../../apps/bvi-editor.md) shows every other setting (filters,
 calibration pulses, DPIC tuning) with explanations. The full list is in the
 [configuration reference](../../reference/configuration.md#usrp-block).
 

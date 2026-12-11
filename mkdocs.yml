@@ -154,62 +154,57 @@ markdown_extensions:
 
 # Page tree
 nav:
-  - Home:
+  - Introduction:
     - index.md
-    - Installation: home/installation.md
-    - Troubleshooting: home/troubleshooting.md
-    - License: home/license.md
-  - User Guide:
-    - guide/index.md
-    - Your First Recording: guide/first-recording.md
-    - Writing a .bvi File: guide/bvi-files.md
-    - Example Configurations: guide/examples.md
+    - Installation: installation.md
+    - User Guide:
+      - Getting Started: guide/getting-started.md
+      - Writing a .bvi File: guide/bvi-files.md
+      - Example Configurations: guide/examples.md
+      - Troubleshooting: home/troubleshooting.md
     - Apps:
-      - The Monitor: guide/monitor.md
-      - The BVI Editor: guide/bvi-editor.md
-      - The Configurator: guide/configurator.md
-      - The Viewer: guide/viewer.md
-      - Recording from Another Computer: guide/remote.md
-    - Devices:
-      - USRP Radios: guide/devices/usrp.md
-      - BIOPAC Units: guide/devices/biopac.md
-      - Microphones: guide/devices/microphone.md
-  - Technical Docs:
+      - Monitor: apps/monitor.md
+      - BVI Editor: apps/bvi-editor.md
+      - Configurator: apps/configurator.md
+      - Viewer: apps/viewer.md
+      - Recording from Another Computer: apps/remote.md
+    - Supported Devices:
+      - Ettus USRP: guide/devices/usrp.md
+      - BIOPAC MP: guide/devices/biopac.md
+      - Microphone: guide/devices/microphone.md
+    - License: home/license.md
+  - Architecture:
     - architecture/index.md
-    - Architecture:
-      - architecture/components/index.md
-      - Application Launch and Lifetime: architecture/launching.md
-      - Acquisition Server: architecture/server.md
-      - Acquisition Client: architecture/client.md
-      - Monitor Controls: reference/ui.md
-      - Adding a Device Backend: architecture/adding-a-backend.md
-      - Device Implementations:
-        - USRP Radio Groups: reference/usrp.md
-        - BIOPAC Instruments: reference/biopac.md
-        - Microphone Inputs: reference/microphone.md
-    - Data Flow:
-      - data-flow/index.md
-      - Client–Server Control: data-flow/control.md
-      - Interprocess Communication: data-flow/ipc.md
-      - Streaming and Recording: architecture/streaming.md
-      - Offline Signal Processing: reference/viewer.md
-    - Protocol:
-      - reference/index.md
-      - Naming, Units and Source Identity: architecture/conventions.md
-      - Study Configuration (.bvi): reference/configuration.md
-      - Configuration Schema and Validation: reference/bvi-schema.md
-      - Channel Addressing and MIMO: reference/channel-map.md
-      - Radio Waveforms and Demodulation: reference/signal-schemes.md
-      - Direct-Path Interference Cancellation: reference/dpic.md
-      - TCP Messages and Framing: reference/protocol.md
-      - Recording File Format (.bvr): reference/bvr-format.md
-    - Guarantees:
-      - guarantees/index.md
-      - Integrity: guarantees/integrity.md
-      - Synchronicity: guarantees/synchronicity.md
-      - Overhead: guarantees/overhead.md
-      - Safety: guarantees/safety.md
-  - Contributing: 
+    - Components and Extensibility: architecture/components/index.md
+    - Application Launch and Lifetime: architecture/launching.md
+    - Acquisition Server: architecture/server.md
+    - Acquisition Client: architecture/client.md
+    - Adding a Device Backend: architecture/adding-a-backend.md
+    - Device Implementations:
+      - USRP Radio Groups: reference/usrp.md
+      - BIOPAC Instruments: reference/biopac.md
+      - Microphone Inputs: reference/microphone.md
+  - Protocol:
+    - reference/index.md
+    - Naming, Units and Source Identity: architecture/conventions.md
+    - Study Configuration (.bvi): reference/configuration.md
+    - Configuration Schema and Validation: reference/bvi-schema.md
+    - Radio Waveforms and Demodulation: reference/signal-schemes.md
+    - Direct-Path Interference Cancellation: reference/dpic.md
+    - TCP Messages and Framing: reference/protocol.md
+    - Recording File Format (.bvr): reference/bvr-format.md
+  - Data Flow:
+    - data-flow/index.md
+    - Client–Server Control: data-flow/control.md
+    - Interprocess Communication: data-flow/ipc.md
+    - Streaming and Recording: architecture/streaming.md
+  - Guarantees:
+    - guarantees/index.md
+    - Integrity: guarantees/integrity.md
+    - Synchronicity: guarantees/synchronicity.md
+    - Overhead: guarantees/overhead.md
+    - Safety: guarantees/safety.md
+  - Contributing:
     - contributing/index.md
     - Development Setup: contributing/dev-setup.md
     - AI Policy: contributing/agentic.md

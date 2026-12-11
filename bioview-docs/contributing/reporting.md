@@ -1,22 +1,49 @@
 # Reporting Bugs and Issues
 
+Bugs are everywhere. Sometimes they may be features. Regardless, if something is not letting you use BioView as you would like to, let us know.
+
+![](https://imgs.xkcd.com/comics/workflow.png)
+
 File software and installer issues in the [BioView issue tracker](https://github.com/bioview/bioview/issues). For an error on this site, include the page link and the correction in the [documentation tracker](https://github.com/bioview/bioview-docs/issues).
 
 ## Reporting Bugs
 
-Before submitting a report, reproduce the problem with the smallest practical
-configuration and inspect `server.log` in the BioView cache directory. A server
-started by the GUI runs without a console, so this log contains the acquisition
-messages needed to identify device-side faults. See
-[Troubleshooting](../home/troubleshooting.md).
+Reproduce the problem with the smallest configuration that still triggers it.
+Note the time it occurred so you can find the relevant run.
+
+### Collect logs with BioView Bug Reporter
+
+1. Open **BioView Bug Reporter** from your application launcher. From a source
+   checkout, run `poetry run bioview --role bug-reporter`.
+2. Select the run by application and start time. For a device or recording
+   problem, include the **Monitor** and **Server** logs. Use **Server console**
+   if a server started by the Monitor or Configurator failed before it could
+   write a run log. For a remote acquisition, collect the server logs on the
+   computer connected to the instruments.
+3. Review the log for details you want to keep private. Select **Copy log** to
+   paste the full text or an excerpt into the issue. Select **Open file** to
+   open the original in your system's log viewer or text editor. Its path is
+   displayed above the preview so you can find the file when attaching it.
+
+Use **Refresh** to load newly saved logs. For a large file, the preview shows
+the end of the run and **Copy log** still copies the entire file.
+
+#### Log storage
+
+BioView keeps the 30 most recent run logs per application by default. Open
+**Settings…** to choose the log folder and how many runs to keep. Changes apply
+to new runs. BioView leaves active logs in place while their writers are open.
+Logs in the old folder stay there when you change the location. Use **Browse
+logs…** to open one of those files or a log collected on another computer.
 
 ### Files to Include
 
-* **Version.** Report the BioView version you currently are running.
+* **Version.** Include the BioView version.
 * **Platform.** OS and version.
 * **Device.** Model, connection (USB or Ethernet), and whether the Configurator lists it. If possible, include the version of the driver.
 * **Steps to Reproduce**, including expected behavior and what happened instead.
 * **A minimal configuration file**, trimmed to what still reproduces the fault.
+* **Run logs** from each affected app or acquisition server, collected in Bug Reporter.
 * **Screenshots**, especially if it is a UI bug.
 
 ### Not sure whether it is a bug?

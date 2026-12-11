@@ -128,6 +128,94 @@ figure(
     "A second Monitor connected to the server can select different plots from the same acquisition.",
 )
 
+instruments = (
+    rect(22, 18, 184, 58, "bv-svg-soft", 7)
+    + rect(35, 39, 40, 18, "", 3)
+    + line(40, 39, 40, 30, "bv-control")
+    + line(69, 39, 69, 30, "bv-control")
+    + '<circle cx="44" cy="48" r="2" fill="currentColor"/>'
+    + text(91, 53, "USRP radio", "bv-svg-heading")
+    + rect(248, 18, 184, 58, "bv-svg-soft", 7)
+    + rect(261, 37, 39, 21, "", 3)
+    + '<polyline class="bv-control" points="265,48 274,48 278,42 282,53 287,46 296,46"/>'
+    + text(314, 53, "BIOPAC", "bv-svg-heading")
+    + rect(474, 18, 184, 58, "bv-svg-soft", 7)
+    + rect(496, 31, 12, 22, "", 6)
+    + '<path d="M491 44v3a11 11 0 0 0 22 0v-3m-11 14v7m-7 0h14" '
+    'fill="none" stroke="currentColor" stroke-width="2"/>'
+    + text(528, 53, "Microphone", "bv-svg-heading")
+)
+acquisition_pc = (
+    line(114, 76, 114, 107, "bv-save")
+    + line(340, 76, 340, 107, "bv-save")
+    + line(566, 76, 566, 107, "bv-save")
+    + line(114, 107, 566, 107, "bv-save")
+    + arrow(340, 107, 340, 136, "bv-save")
+    + rect(255, 140, 170, 45, "bv-svg-save", 8)
+    + '<circle cx="273" cy="162" r="3" fill="var(--bv-save)"/>'
+    + line(387, 162, 399, 162, "bv-save")
+    + line(404, 162, 416, 162, "bv-save")
+    + text(340, 166, "Server", "bv-svg-heading", "middle")
+    + text(340, 207, "Acquisition computer", "bv-svg-small", "middle")
+)
+figure(
+    "acquisition-server",
+    "Instruments connected to the acquisition computer",
+    svg(
+        680, 220,
+        "A USRP radio, a BIOPAC unit and a microphone feed samples into a mini PC "
+        "running the BioView acquisition server.",
+        instruments + acquisition_pc,
+    ),
+    "The server collects samples from the attached instruments and writes the .bvr recording.",
+)
+
+live_monitor = (
+    rect(248, 18, 410, 203, "bv-svg-soft", 9)
+    + text(263, 43, "BioView Monitor", "bv-svg-heading")
+    + rect(411, 26, 84, 24, "", 4)
+    + text(453, 43, "Initialize", "bv-svg-small", "middle")
+    + rect(501, 26, 65, 24, "bv-svg-display", 4)
+    + text(534, 43, "Start", "bv-svg-small", "middle")
+    + rect(572, 26, 64, 24, "", 4)
+    + text(604, 43, "Stop", "bv-svg-small", "middle")
+    + rect(263, 63, 119, 142, "", 4)
+    + text(274, 85, "Plot sources", "bv-svg-small")
+    + text(274, 110, "✓  RF", "bv-svg-small")
+    + text(274, 135, "✓  ECG", "bv-svg-small")
+    + rect(394, 63, 246, 66, "", 4)
+    + text(406, 83, "RF amplitude", "bv-svg-small")
+    + '<polyline class="bv-control" points="406,109 419,104 433,106 448,98 461,100 '
+    '475,112 488,108 502,110 515,101 529,96 542,104 556,112 570,109 583,100 '
+    '597,98 611,108 626,105"/>'
+    + rect(394, 139, 246, 66, "", 4)
+    + text(406, 159, "ECG", "bv-svg-small")
+    + '<polyline class="bv-display" points="406,188 428,188 434,182 439,187 448,187 '
+    '453,171 458,194 464,187 481,187 489,181 497,187 522,187 528,182 535,187 '
+    '549,187 554,170 560,194 565,187 582,187 591,181 600,187 626,187"/>'
+    + line(453, 221, 453, 242, "bv-control")
+    + line(409, 242, 497, 242, "bv-control")
+)
+monitor_connection = (
+    rect(22, 98, 98, 36, "bv-svg-save", 6)
+    + text(71, 121, "Server", "bv-svg-heading", "middle")
+    + arrow(120, 105, 244, 105, "bv-display")
+    + text(182, 91, "Display data", "bv-svg-small", "middle")
+    + arrow(244, 130, 123, 130, "bv-control")
+    + text(182, 152, "Commands", "bv-svg-small", "middle")
+)
+figure(
+    "acquisition-client",
+    "The Monitor during acquisition",
+    svg(
+        680, 255,
+        "The server streams display data to the Monitor, which shows live RF and ECG "
+        "traces. The Monitor sends acquisition commands back to the server.",
+        monitor_connection + live_monitor,
+    ),
+    "The Monitor sends control commands and receives display samples over separate connections.",
+)
+
 # Example follows the two IF tones in the radio setup guide.
 spectrum = (
     text(12, 24, "(a) Two transmitters, one receiver", "bv-svg-heading")

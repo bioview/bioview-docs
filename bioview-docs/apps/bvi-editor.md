@@ -1,4 +1,6 @@
-# The BVI Editor
+# BVI Editor
+
+![](/assets/editor-showcase.svg)
 
 Use the BVI Editor to prepare a study before connecting the instruments. Each device group has a form with the available settings, their defaults and accepted values. The Editor saves the result as a JSON `.bvi` file.
 

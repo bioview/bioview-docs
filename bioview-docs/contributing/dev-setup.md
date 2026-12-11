@@ -13,7 +13,7 @@ subject to [Contributing with an agent](agentic.md).
 * **Python 3.13** (the package requires `>=3.13, <3.14`).
 * **[Poetry](https://python-poetry.org) 2.**
 * **UHD 4.11 with Python bindings**, only if you work on the USRP backend against
-  real radios (see [Running from source](../home/installation.md#running-from-source)).
+  real radios (see [Driver Requirements](../installation.md#driver-requirements)).
 * **BHAPI (`mpdev.dll`)**, Windows only, only for a real BIOPAC unit.
 
 None of the device drivers is needed for the test suite, which runs every backend
@@ -36,6 +36,7 @@ poetry run bioview-editor [study.bvi]   # BVI Editor
 poetry run bioview-configurator
 poetry run bioview-viewer [recording.bvr]
 poetry run bioview-server-app
+poetry run bioview-bug-reporter
 poetry run bioview-server --local       # headless server; --help lists options
 ```
 
@@ -53,6 +54,7 @@ src/bioview/
 ├── viewer.py          # recording viewer
 ├── editor.py          # BVI Editor
 ├── server_app.py      # windowed server for other machines
+├── bug_reporter.py    # run logs and log storage settings
 ├── client/            # protocol client, its workers, local-server lifetime
 ├── server/            # server, Backend base classes, device backends, shared workers
 ├── constants/         # ports, timeouts, queue depths, version
@@ -69,7 +71,7 @@ tools/                 # analyze.py, release.py, edge_lag.py, schema_docs.py
 installer/             # installers for all three platforms, driven by build.toml
 ```
 
-[Technical Docs](../architecture/index.md) explains how these fit together, and
+[Architecture](../architecture/index.md) explains how these fit together, and
 [Conventions and naming](../architecture/conventions.md) the naming rules.
 
 ## Code rules

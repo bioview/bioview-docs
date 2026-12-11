@@ -8,6 +8,8 @@ Installing BioView is rather easy... all you really should need to do is [downlo
 | macOS (Apple Silicon) | `BioView-macOS.dmg` | Drag every app in the disk image to Applications. |
 | Linux (x64) | `BioView.flatpak` | Most distros have a suitable app store that will launch the installer on click but if not, you can just ```flatpak install BioView.flatpak``` |
 
+![](https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJu4TWhuNl0RjLoVyIdAmnCMXIrRIa7q7-ERp1txiRaA&s=10)
+
 *Note that installers are not yet code-signed (we are working on it!), so Windows SmartScreen and macOS Gatekeeper may warn about them. Choose to run or open the file anyway.*
 
 !!! info "Dependencies"
@@ -23,5 +25,5 @@ Based on the current [supported devices](), the following drivers may be needed 
 | BIOPAC | [BIOPAC Hardware API](https://www.biopac.com/product/api-biopac-hardware/) | Windows |
 | Microphone |  | Windows, macOS, Linux |
 
-!!! info "Usability" 
+!!! info "Usability"
     Note that not having a driver will not prevent BioView from functioning... it will just not acquire data from those devices.

@@ -12,7 +12,7 @@ A measurement passes through three representations in BioView. A study file desc
 
 ## Interpreting a radio channel
 
-The [channel map](channel-map.md) identifies the physical transmitter and receiver that produce a row. The [waveform and demodulation reference](signal-schemes.md) explains how the backend derives its values. For a cancellation loop, the [DPIC reference](dpic.md) defines the measurement pair, injection channel and search parameters.
+The [USRP channel map](usrp.md#channel-addressing-and-mimo) identifies the physical transmitter and receiver that produce a row. The [waveform and demodulation reference](signal-schemes.md) explains how the backend derives its values. For a cancellation loop, the [DPIC reference](dpic.md) defines the measurement pair, injection channel and search parameters.
 
 ## During and after acquisition
 

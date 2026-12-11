@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioView — Product Showcases &amp; Animated Intro Preview</title>
+  <style>
+    :root {
+      --bg: #05070c;
+      --surface: #0d1220;
+      --border: rgba(255,255,255,0.1);
+      --text: #e8edf6;
+      --muted: #8b95a8;
+      --accent: #00f2fe;
+    }
+    body.light {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --border: rgba(15,23,42,0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284a8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 40px 28px 80px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 36px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+    p.sub { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+    button.toggle {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    section { margin-bottom: 52px; }
+    h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2 span.tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 24px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+    }
+    .card img, .card video {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+    }
+    .caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 6px 2px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .caption code { color: var(--text); font-family: 'SF Mono', Menlo, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>BioView Visual Showcase</h1>
+        <p class="sub">Stylized SVG product screens &amp; animated intro clips for the BioView documentation</p>
+      </div>
+      <button class="toggle" onclick="document.body.classList.toggle('light')">Toggle Light / Dark Theme</button>
+    </header>
+
+    <section>
+      <h2>Animated Intro Clip — 60fps Video <span class="tag">MP4 · H.264</span></h2>
+      <div class="card">
+        <video src="bioview-intro.mp4" autoplay loop muted playsinline controls></video>
+        <div class="caption">
+          <span>1600×900 · 60fps seamless loop highlighting all 5 BioView apps</span>
+          <code>assets/showcase/bioview-intro.mp4</code>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Animated Intro Banner — Pure Vector <span class="tag">Animated SVG</span></h2>
+      <div class="card">
+        <img src="bioview-intro.svg" alt="BioView Animated Intro Banner" />
+        <div class="caption">
+          <span>Lightweight CSS-animated SVG hero for standard Markdown embedding</span>
+          <code>assets/showcase/bioview-intro.svg</code>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Stylized App Showcase Screens <span class="tag">5 Self-Contained SVGs</span></h2>
+
+      <div class="card">
+        <img src="configurator-showcase.svg" alt="BioView Configurator Showcase" />
+        <div class="caption"><span>01 · Configurator</span><code>assets/showcase/configurator-showcase.svg</code></div>
+      </div>
+
+      <div class="card">
+        <img src="editor-showcase.svg" alt="BioView Editor Showcase" />
+        <div class="caption"><span>02 · Editor</span><code>assets/showcase/editor-showcase.svg</code></div>
+      </div>
+
+      <div class="card">
+        <img src="server-showcase.svg" alt="BioView Server Showcase" />
+        <div class="caption"><span>03 · Server</span><code>assets/showcase/server-showcase.svg</code></div>
+      </div>
+
+      <div class="card">
+        <img src="monitor-showcase.svg" alt="BioView Monitor Showcase" />
+        <div class="caption"><span>04 · Monitor</span><code>assets/showcase/monitor-showcase.svg</code></div>
+      </div>
+
+      <div class="card">
+        <img src="viewer-showcase.svg" alt="BioView Viewer Showcase" />
+        <div class="caption"><span>05 · Viewer</span><code>assets/showcase/viewer-showcase.svg</code></div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

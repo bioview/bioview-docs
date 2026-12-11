@@ -1,11 +1,9 @@
 # Troubleshooting
 
-The server log provides the starting point for diagnosing acquisition problems.
-It is stored as `server.log` in the user's `.bioview` directory
-(`C:\Users\<you>\.bioview` on Windows and `~/.bioview` elsewhere). Identify the
-messages recorded when the problem occurred, then follow the relevant checks
-below. Include these messages when submitting a
-[bug report](../contributing/reporting.md).
+Open **BioView Bug Reporter** and select the run that matches the time of the
+problem. For a device or recording fault, start with the **Server** log on the
+acquisition computer. For a server that failed to start, check **Server console**.
+See [Collect logs with BioView Bug Reporter](../contributing/reporting.md#collect-logs-with-bioview-bug-reporter).
 
 ## Networking issues
 
@@ -36,7 +34,7 @@ If it still does not answer, check that:
 2. its admission settings allow your computer to connect;
 3. its firewall allows the selected control and data ports.
 
-See [recording from another computer](../guide/remote.md).
+See [recording from another computer](../apps/remote.md).
 
 ### The recording is not in the folder I chose
 
@@ -66,7 +64,7 @@ The [BIOPAC guide](../guide/devices/biopac.md) covers setup and device codes.
 
 The installers include UHD. When running from source, check that UHD 4.11's
 Python bindings are installed in the same environment as BioView. See
-[running from source](installation.md#running-from-source).
+[setting up BioView from source](../contributing/dev-setup.md#setting-up).
 
 ### USRP device not found
 

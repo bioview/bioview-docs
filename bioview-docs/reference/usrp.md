@@ -84,6 +84,53 @@ Keys and defaults are in the [configuration reference](configuration.md#usrp-blo
 Group-level keys (`sample_rate`, `carrier_freq`, `signal_scheme`) apply to every
 radio; per-channel lists are in each radio's local channel order.
 
+## Channel addressing and MIMO
+
+A USRP group presents its radios as one device. The backend assigns separate, zero-based global indices to transmit (Tx) and receive (Rx) channels. It walks the radios in `hardware` order, then the entries in each radio's `tx_channels` and `rx_channels` lists. Each pair and cancellation loop in `channel_map` uses the resulting global indices.
+
+```json
+"hardware": {
+  "MyB210_4": { "tx_channels": [0, 1], "rx_channels": [0, 1] },
+  "MyB210_7": { "tx_channels": [0],    "rx_channels": [0, 1] }
+}
+```
+
+In this group, the first radio supplies global Tx 0 and 1 and Rx 0 and 1. The second supplies Tx 2 and Rx 2 and 3.
+
+--8<-- "includes/diagrams/channel-map.html"
+
+### Layouts
+
+| Layout | Measurement pairs |
+| --- | --- |
+| `full_nxn` (default) | Form every pair of measurement Tx and Rx channels. |
+| `hybrid_mimo` | Form pairs from the channels named in `mimo.tx_global` and `mimo.rx_global`. |
+| `custom` | Use the explicit pairs in `pairs`, with an optional label for each. |
+
+In the first two layouts, the backend excludes DPIC injection transmitters and any receive channels that share their hardware channel. The default label `Tx<i>Rx<j>` uses one-based positions within the measurement set. Use global indices in the configuration and these labels to select sources for plotting.
+
+This hybrid layout measures Tx 0 and 1 against Rx 0 and 1, with Tx 2 reserved to cancel the path from Tx 0 to Rx 0.
+
+```json
+"channel_map": {
+  "layout": "hybrid_mimo",
+  "mimo": { "tx_global": [0, 1], "rx_global": [0, 1] },
+  "dpic": [{ "inject_tx": 2, "measure_tx": 0, "measure_rx": 0 }]
+}
+```
+
+A custom layout can name individual pairs for the signals they measure.
+
+```json
+"channel_map": {
+  "layout": "custom",
+  "pairs": [
+    { "tx": 0, "rx": 0, "label": "Chest" },
+    { "tx": 1, "rx": 2, "label": "Wrist" }
+  ]
+}
+```
+
 ## Families and defaults
 
 Anything a radio's entry (or its group) leaves out is filled in from the radio's
@@ -162,10 +209,6 @@ recorded sample index instead of repeating stale samples, and a stretch that
 any radio of the group is missing is dropped for all of them so their rows stay
 aligned. The recorded wall-clock offsets come from the radios' clock too.
 
-Several radios in one group form a virtual MIMO device — see
-[Channel maps and MIMO](channel-map.md), [Signal schemes](signal-schemes.md) and
-[DPIC](dpic.md).
-
 ## Warnings at connect
 
 Anything the group should know about but can run with (a sample rate the master
@@ -199,13 +242,14 @@ generation on another thread.
 
 ## Signal processing
 
-* **Signal schemes.** CW, FMCW and pulsed Doppler, sharing one base class so the
-  receive pipeline, live parameter updates and the calibration overlay work
-  identically across them.
-* **Calibration overlay.** A gated AM burst envelope that composes with any
-  scheme, toggleable while streaming, with an optional recorded reference row per
-  injecting transmitter.
-* **DPIC.** Direct-path interference cancellation by a four-sweep coarse-to-fine
-  search over injection phase and amplitude — a port of the reference LabVIEW VI,
-  including its dwell times. Run on demand or automatically at Start; it is
-  asynchronous end to end, so Stop stays live throughout and aborts it.
+The [CW, FMCW and pulsed Doppler schemes](signal-schemes.md) use the same receive pipeline, parameter updates and calibration overlay. The receive chain band-passes around each measurement transmitter's `if_freq` using its `if_filter_bw`. Set these in each radio's local Tx order. A [DPIC injection transmitter](dpic.md) uses the same IF as the transmitter it cancels.
+
+### Amplitude and phase
+
+The backend derives normalized magnitude and unwrapped phase from the same complex baseband average, after removing the static transmit phase. By default each pair streams amplitude. Setting `"components": ["amplitude", "phase"]` streams both in adjacent rows, for example `Tx1Rx1` and `Tx1Rx1_Phase`. The study's `display_sources` selects which streamed rows open plots.
+
+The save stream can carry both components with one display row per pair. With `save_both_components` enabled, the default, the writer stores them as paired records in that case. When both components are streamed, each is saved as its own row. Use `save_both_components: false` to save only the streamed rows. With `save_iq: true`, the two slots carry I and Q, and the streamed `_Phase` label refers to Q. See [What is streamed and what is recorded](configuration.md#what-is-streamed-and-what-is-recorded).
+
+### Calibration reference rows
+
+The calibration overlay applies gated amplitude modulation and can be switched during streaming. While `calibration.record_reference` is enabled, the backend exposes a `CalRef_Tx<n>` row for each transmitter in `calibration.inject_channels`, even when the overlay is off. The default list is `[0]`, which adds `CalRef_Tx1`. The reference rows are both streamed and saved.
