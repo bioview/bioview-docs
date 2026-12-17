@@ -1,12 +1,12 @@
 # Architecture
 
-Follow a recording from the Monitor to the instrument and back. The Monitor requests acquisition, the backend collects samples, and the server writes the recording and sends a separate stream for live display.
+When you click **Start** in the Monitor, the computer with the instruments does the acquiring and saving. The Monitor sends the command and gets a display stream back. This is how you can run the experiment from your laptop while leaving the instruments and recording on a lab computer.
 
 --8<-- "includes/acquisition-flow.html"
 
 ## Components and extensibility
 
-What needs to change to support a new instrument? Start with [component responsibilities](components/index.md), then follow the [backend implementation guide](adding-a-backend.md) from device discovery to the first recorded channel.
+If you're adding an instrument, start with the components that already handle plotting, recording and timing. Then follow a backend from discovery to its first recorded channel. [Components and extensibility](components/index.md) · [Adding a device backend](adding-a-backend.md)
 
 ## Data Flow
 
@@ -14,8 +14,8 @@ What happens after the operator presses **Start**? Trace the [control and sample
 
 ## Protocol
 
-What must two components agree on to interpret a study or a signal? The [protocol reference](../reference/index.md) defines configuration keys, channel identities, wire messages and recording fields.
+When you're reading a recording or calling the server directly, the names and formats matter. You can look up configuration keys, channel identities, wire messages and recording fields. [Protocol](../reference/index.md)
 
 ## Guarantees
 
-Which samples survive an interruption, and how closely do signals from different instruments align? The [data guarantees](../guarantees/index.md) describe what BioView preserves during a run, where samples can be lost and how to check a recording before analysis.
+See [Integrity](../guarantees/integrity.md) for which samples survive an interruption and how to check a recording for gaps. See [Synchronicity](../guarantees/synchronicity.md) for how signals from different instruments align.

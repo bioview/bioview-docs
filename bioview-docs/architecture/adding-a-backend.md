@@ -1,10 +1,12 @@
 # Adding a device backend
 
-A hardware backend translates BioView operations into driver calls and delivers samples with a channel identity and a time base. Once the instrument supplies those pieces, the server can record it alongside existing devices, and the Monitor can plot its channels. The microphone implementation in `src/bioview/server/device/microphone/` is a compact example for a single instrument.
+## Currently Supported Backends 
+
+Start with what your device already knows how to do. It can open a connection, configure channels and give you samples. A BioView backend wraps those operations and tells BioView which channel and time each sample belongs to. After that, the Monitor can plot your device and the recorder can save it alongside the others. For a single instrument, the microphone in `src/bioview/server/device/microphone/` is a good place to start.
 
 ## Register the type and its settings
 
-The same block type must resolve in the configuration reader, the Editor and the server. For a new hardware family, make these connections in `src/bioview/`.
+When you put a new `type` in a `.bvi`, the reader needs to validate it, the Editor needs to know what to show and the server needs to know what to run. Here's where to wire those up in `src/bioview/`.
 
 | Integration point | What to supply |
 | --- | --- |
@@ -60,6 +62,6 @@ The server uses these fields to align the new group with every other device in t
 
 ## Verify the integration
 
-Start with a fake at the driver boundary. List the instrument, load a minimal study, initialize, record two runs without restarting the server and open each file with `bioview.formats.open_bvr`. Check the device ID, channel labels, row order, sampling rate and sample timing against the fake's known output. Also exercise a missing device and a failed start so the operator receives an actionable error.
+Give your driver fake a signal and timing you know in advance. Discover it, load a small study and save two runs without restarting the server (the second run checks that Stop left the group ready to start again). Open both files with `bioview.formats.open_bvr` and compare the device ID, labels, row order, rate and timing against what the fake sent. Try a missing device and a failed start too. The error should give the operator something they can act on.
 
 In the BioView repository, `tests/server/test_backend_contract.py` checks registered packages and discovery. `test_backend_spawn_pickle.py` covers process-local state. `test_microphone_acquisition.py` and `test_e2e_fake_streaming.py` give examples at the worker and session levels. When distributing a new driver, include its platform dependencies in the appropriate installer and verify acquisition on the physical instrument.

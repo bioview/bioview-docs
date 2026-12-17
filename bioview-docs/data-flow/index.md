@@ -1,6 +1,6 @@
 # Data Flow
 
-A running study crosses two boundaries. TCP connects the Monitor to the server, even when both run on one computer. On the acquisition computer, process queues connect the server to each device backend. Only the display stream crosses TCP on its way back to the Monitor.
+Try following what happens when you press **Start**. The command goes from the Monitor to the server over TCP (even if they're on the same computer), then to each device through a process queue. The samples come back through queues too. The saved stream goes to disk, and the display stream comes back to your Monitor over TCP.
 
 --8<-- "includes/acquisition-flow.html"
 
@@ -10,6 +10,6 @@ A running study crosses two boundaries. TCP connects the Monitor to the server, 
 
 ## Follow a sample
 
-Consider a USRP sampling at 1 MHz with a save divisor of 100 and a display divisor of 10. Its processing worker produces 10,000 saved samples per second per row and 1,000 display samples per second per displayed row. The server writes the first stream to disk and sends the second to connected Monitors. Each window selects its own plots.
+Take a USRP sampling at 1 MHz. With a save divisor of 100, each saved row comes out at 10 kHz. A display divisor of 10 gives you 1 kHz per display row. If two Monitors connect to the same server, each one can choose its own plots from that display stream.
 
 [Streaming and recording](../architecture/streaming.md) follows a chunk through the queues and shows how the writer handles the recording window and missing samples. After acquisition, the [Viewer](../apps/viewer.md#preprocessing) reads the saved samples and processes each continuous segment at its recorded rate.

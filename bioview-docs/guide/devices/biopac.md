@@ -1,8 +1,6 @@
 # BIOPAC units
 
-BioView supports acquisition from BIOPAC **MP36 / MP36R**, **MP150** and **MP160**
-units. The enabled analog inputs may contain ECG, EMG, respiration, EDA or other
-physiological signals.
+To record physiology alongside your other signals, add a BIOPAC group and choose the analog inputs you wired up. BioView supports **MP36 / MP36R**, **MP150** and **MP160** units. The configuration names what each input measures, so you can tell `ECG` from `Resp` when the run is open in the Viewer.
 
 !!! warning "Windows only, with BIOPAC's Hardware API"
     BIOPAC units are driven by BIOPAC's Hardware API (BHAPI), which you buy from
@@ -47,9 +45,7 @@ one connects. If yours does not connect, see [Device codes](#device-codes).
 | `save_downsample_factor` | The recording is `sample_rate ÷ this`. | 1 |
 | `latency_s` | Seconds to take off every timestamp, if you have [measured the delay](#timing). | 0 |
 
-Only inputs set to `1` produce sources: with `[1, 1, 0, 0]` and the labels above
-you get `BIOPAC: ECG` and `BIOPAC: Resp`. Inputs can also be switched on and off
-in the Monitor's BIOPAC panel.
+In the example, `[1, 1, 0, 0]` enables the first two inputs, so the labels produce `BIOPAC: ECG` and `BIOPAC: Resp`. Match the labels to the enabled inputs in order. You can switch an input on or off in the Monitor's BIOPAC panel as well.
 
 One BioView server drives one BIOPAC unit.
 
@@ -74,8 +70,4 @@ from the `MPTYPE` and `MPCOMTYPE` values in BIOPAC's `mpdev.h`, and please
 
 ## If the plot scrolls slowly
 
-The plot's time axis assumes the configured rate, so a trace that scrolls at half
-speed means samples arrive at half the rate. With BIOPAC this happens when the
-driver cannot use its buffered mode and BioView falls back to reading one sample
-at a time; BioView warns when it does. Lower the sample rate, or check the
-Hardware API version.
+If the trace crawls even though you're still getting a signal, check for a warning about per-sample reads. When the driver can't use buffered acquisition, BioView reads one sample at a time, which can fall behind the configured rate. Try lowering the rate or checking the Hardware API version.

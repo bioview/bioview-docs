@@ -1,7 +1,6 @@
 # Cleanup and exception-handling review
 
-Review date: October 14, 2026. Locations in the table refer to the source snapshot
-at the start of this review, before the edits moved line numbers.
+This review was written on October 14, 2026. If you look up a line in the table, use the source from the start of the review. The edits moved the line numbers.
 
 ## Processing design
 
@@ -40,17 +39,11 @@ The trivial `unpack_record` wrapper was replaced with the existing
 pulsed-Doppler receive factories were removed; transmit-generation checks remain.
 The two write-only `source.prev_phase` assignments were removed.
 
-The repository explicitly retains the planned FMCW/CDMA receive processors and
-the base machinery they require. Qt virtual methods, string-dispatched Viewer
-actions, console entry points, serialized result fields and references that own
-active timers are not dead just because a static scanner cannot see their
-consumers. The audit used Vulture at 60% confidence plus caller searches; the
-normal 80% check remains part of analysis.
+We kept the planned FMCW/CDMA receive processors and the code they depend on. The same caution applies when reading the scanner's output. Qt can call a virtual method, the Viewer can dispatch an action by name and an object reference can keep a timer alive. We used Vulture at 60% confidence and checked the callers separately. The usual analysis still uses the 80% check.
 
 ## Why two suppression blocks remain
 
-All 72 original suppression sites were inspected: 70 were removed, including all
-54 `suppress(Exception)` blocks. There are two justified narrow cases:
+We checked all 72 suppression sites and removed 70 of them, including every one of the 54 `suppress(Exception)` blocks. The two remaining cases each handle a failure we expect at that exact point.
 
 * `utils/queues.py` ignores only `queue.Empty` when another consumer wins the
   race between a full-queue put and removal of the oldest entry. `empty()` cannot

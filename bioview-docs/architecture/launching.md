@@ -1,9 +1,6 @@
 # Launching and process lifetime
 
-The launcher selects an application from `--role` or the suffix of the supplied
-file. Before opening the Monitor or Configurator, it also locates an existing
-local server or starts one. The Editor, Viewer and Bug Reporter open local
-files independently of the server.
+Double-click a `.bvi` and you get the Monitor. Double-click a `.bvr` and you get the Viewer. The launcher can tell which app to open from the file extension, or you can choose it explicitly with `--role`. Opening the Monitor or Configurator also finds or starts a local server. The Editor, Viewer and Bug Reporter can work straight from local files.
 
 | Role | What it does |
 | --- | --- |
@@ -44,10 +41,7 @@ When you open the Monitor or Configurator, the launcher looks for a BioView
 server on the local control port (8998 by default). It checks the discovery
 handshake so an unrelated program using that port is not mistaken for a server.
 
-If a server replies, the app reuses it. Otherwise, the launcher starts a
-detached server with `--local` and `--exit-when-idle`, then probes again.
-The app receives the selected control port; the server advertises its data
-port in the discovery reply. This also works for servers using custom ports.
+If a BioView server answers, the app uses it. If there's no answer, the launcher starts a detached server with an admission policy and `--exit-when-idle`, then probes again. You can choose a custom control port. The reply tells the app which port to use for display data.
 
 --8<-- "includes/diagrams/launching.html"
 
@@ -63,9 +57,7 @@ it shows a startup error with directions to the Bug Reporter.
 
 ## Keeping the server alive
 
-A window may need its server before it has a protocol connection. For example,
-the Monitor waits for you to choose a configuration before building its client.
-The server must stay available while that dialog is open.
+You might leave the Monitor's file picker open for a while. At that point the Monitor needs the server, even though it hasn't set up its client yet. A window claim covers that interval.
 
 Each window therefore holds a **claim**: an opaque token renewed by a heartbeat
 on the control port. The heartbeat runs in a daemon thread outside Qt, so a

@@ -1,8 +1,8 @@
 # Configurator
 
-![](/assets/configurator-showcase.svg)
+![BioView Configurator displaying discovered devices](../assets/configurator-showcase.svg)
 
-Use the Configurator to find the inputs available on an acquisition computer. For a USRP study, assign each radio a name here and use that name in the study configuration.
+Before writing a study, take a look in the Configurator to see what the acquisition computer can actually find. This is also where you name your USRPs. It's much easier to recognize `ChestRadar` in a study than to remember which serial number you meant.
 
 ## Listing devices
 
@@ -10,12 +10,7 @@ Start **BioView Configurator**. Like the Monitor, it starts or reuses a server o
 this computer and connects to it. **Discover devices** searches again, for example
 after plugging something in.
 
-Each device is listed with its name, type and model, serial number and status.
-Select one to see its details on the right: its model, serial, the driver that
-opens it, and the name stored for it. **Acquisition backends** shows each driver the
-server has (UHD for USRPs, mpdev for BIOPAC units, PortAudio for microphones);
-an unavailable backend is marked **Not installed**, with an explanation. This
-distinguishes driver availability from the presence of an attached instrument.
+Select a device to see its model, serial number, driver and stored name. If the list is empty, check **Acquisition backends** first. That panel tells you whether the server has UHD for USRPs, mpdev for BIOPAC or PortAudio for microphones. A driver marked **Not installed** comes with an explanation. If the driver is available, you can move on to checking the device connection.
 
 ## Naming a USRP
 
@@ -23,6 +18,4 @@ Select a radio, enter a name such as `ChestRadar` under **Device Name** and pres
 
 For a radio without a factory name, the Configurator can supply a name based on its model and serial number. You can use that name directly.
 
-BIOPAC units and microphones are named in the `.bvi` itself, by the block's name
-and `labels`, so they have nothing to edit here. The Configurator still lists them,
-which is a quick way to find the exact name of an audio input.
+For BIOPAC and audio, choose the group name and channel `labels` in the `.bvi`. The Configurator still comes in handy here. For example, you can look up the exact name of the headset you want to put in the microphone's `device` setting.

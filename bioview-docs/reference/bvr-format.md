@@ -1,8 +1,8 @@
 # Recording file format (.bvr)
 
-The acquisition server writes one binary file containing the device streams, their configuration and timing metadata. The file starts with the magic bytes `BVR3` and identifies the format as `bioview-raw`.
+Open a `.bvr` and you have the samples, the settings used to collect them and the timing needed to compare devices. The binary file starts with the magic bytes `BVR3` and identifies the format as `bioview-raw`. The server writes one file for the whole run.
 
-For USRP and BIOPAC groups, the saved sampling rate is `sample_rate / save_downsample_factor`. A microphone saves at its negotiated rate. The Monitor receives display samples over a separate network connection.
+Use the saved sample rate when you build a time axis. For USRP and BIOPAC it's `sample_rate / save_downsample_factor`. For a microphone it's the rate agreed with the device. The Monitor gets a separate display stream.
 
 ## Layout
 
@@ -18,9 +18,7 @@ For USRP and BIOPAC groups, the saved sampling rate is `sample_rate / save_downs
 [magic "BVRMETA1" (8 bytes)]
 ```
 
-A reader finds the trailer from the magic and length at EOF; the record region
-is everything between the header and the trailer. That ordering is what allows
-the file to be appended to for the whole recording and finalized once, at close.
+If you're writing a reader, check the magic and length at the end of the file to find the trailer. Sample records occupy the region between the header and trailer. This lets the writer keep adding samples as they arrive and write the trailer once when the run closes.
 
 After an interrupted write, the reader needs a valid header and can recover
 samples through the last complete record. Samples awaiting a write can be lost.
@@ -29,10 +27,7 @@ parameter-change history. See [Integrity](../guarantees/integrity.md#what-surviv
 
 ## Why records, not one matrix
 
-Devices run at independent rates and each emits chunks containing only its own
-rows: a USRP might produce 5 rows at 10 kHz while a BIOPAC produces 2 rows at
-1 kHz. There is no single matrix that can hold both without resampling, so the
-file stores what actually arrived, tagged with which device it came from.
+Suppose your USRP saves five rows at 10 kHz and your BIOPAC saves two at 1 kHz. A single sample matrix would require you to pick one rate for all seven rows. A `.bvr` keeps the chunks from each device at its own rate and marks which device produced each one.
 
 ??? note "Earlier format"
 
@@ -73,7 +68,7 @@ holds `2 * n_rows` rows. The device's header entry names the two components in
 `pair`: a USRP group saves `["amplitude", "phase"]` by default and `["I", "Q"]`
 with `save_iq`.
 
-The two time fields answer different questions and both matter:
+When you see a break in a signal, the sample index tells you how many counted samples are missing. When you compare two instruments, look at the wall-clock offset of each chunk.
 
 * **`sample_idx` is exact.** A record is contiguous with the previous one from
   the same device iff `sample_idx == prev_sample_idx + prev_n_samples`. Any
@@ -96,10 +91,7 @@ not be identical.
 
 --8<-- "includes/diagrams/recording-window.html"
 
-Stop defines a common end before pausing groups. The server waits, within a
-timeout, for each group to deliver data covering it. Samples outside the window
-are counted as `trimmed_samples`. If a group stops delivering, its data can end
-early and the server logs a warning.
+When you press **Stop**, the server picks an end time before pausing the groups. It waits up to the recording-end timeout for groups already sending samples to reach that time. The writer counts the samples it cuts outside the window as `trimmed_samples`. A group that stops sending early can leave a shorter trace, and the server logs a warning.
 
 A fixed-length routine sets the requested end to `t0 + duration` and a per-device
 sample budget of `round(duration × fs)`. The budget limits saved samples;
@@ -136,10 +128,7 @@ the same format, with these differences:
 * each unbroken stretch is processed on its own, and the gaps between
   stretches are kept.
 
-One chain can be impossible for some devices — a 60 Hz band-pass is fine at
-2 kHz and above Nyquist at 100 Hz. Such a device is copied through unprocessed
-at its original rate, its header entry records why, and the Viewer lists it
-after saving. The original file is never overwritten.
+A 60 Hz band-pass will work on a 2 kHz recording, but it's above Nyquist if the device saved at 100 Hz. For a device with incompatible settings, the Viewer copies its original samples to the new file, preserves its rate and records the reason in its header entry. The Viewer lists the affected device after saving. Your original recording is still available.
 
 ## Reading one
 

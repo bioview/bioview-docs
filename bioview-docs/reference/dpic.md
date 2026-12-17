@@ -1,10 +1,6 @@
 # DPIC: direct-path interference cancellation
 
-Direct-path interference occurs when energy from a transmitter reaches the
-receiver without interacting with the target of interest. This component may
-exceed the target return and limit the useful receiver range. Direct-path
-interference cancellation (DPIC) introduces a second transmit signal with an
-adjustable phase and amplitude to reduce the residual direct-path component.
+Suppose the signal you're trying to measure is small, but the receiver also picks up a much stronger signal straight from the transmitter. That direct path can use up much of your receiver's useful range. Direct-path interference cancellation (DPIC) adds a second transmit signal and adjusts its phase and amplitude to reduce the part you don't want to measure.
 
 ## The model
 
@@ -26,8 +22,7 @@ to narrow a coarse bracket before taking finer measurements.
 
 ## The search
 
-The search follows the four sweeps in the
-`Pig_2Ch_NCS_BIOPAC_BalanceSignal` LabVIEW VI:
+The search starts with coarse phase and amplitude steps, then measures around the best values with finer steps. We use the same four sweeps as the `Pig_2Ch_NCS_BIOPAC_BalanceSignal` LabVIEW VI.
 
 --8<-- "includes/diagrams/dpic-search.html"
 
@@ -49,14 +44,7 @@ applying a sweep's winner adds **500 ms**. These waits follow the wait for fresh
 receiver chunks. They give the hardware time to settle and make progress
 visible in the live plot.
 
-The default search takes 241 measurements per pair. Completion time also
-includes per-point dwell, fresh-chunk waits, and gain adjustment. `time_budget_s`
-caps the wall clock and is split across the pairs *on one radio* (see
-[Radios are balanced together](#radios-are-balanced-together)); the shipped
-configuration default is 120 s (the balancer class itself defaults to 300 s if
-no configuration says otherwise). When a sweep reaches its time budget, it stops and retains the best measured
-point. The result is marked `truncated` and logged as a warning to distinguish
-it from a completed search.
+Allow time for 241 measurements per pair in the default search, including the waits for fresh samples and the time for hardware to settle. Gain adjustment adds its own time. `time_budget_s` divides the search time among pairs on one radio. The shipped setting is 120 seconds (the balancer itself defaults to 300 seconds). If a sweep runs out of time, it keeps the best point it measured and logs a warning with the result marked `truncated`. [Radios are balanced together](#radios-are-balanced-together)
 
 The VI's gain step ("tune Rx gain to a DC value of ~0.5", the
 [gain stage](#gain-stage) below) runs on either side of the search: before,
@@ -88,12 +76,7 @@ accessors unset and the stage is skipped.
 
 ## Watching it run
 
-Every measurement reports the stage, the point index, the value applied, the
-metric and both gains. The server attaches the newest report to
-`GET_DEVICE_STATUS`, which the client is already polling, and the settings
-panel writes the values into the matching spin boxes: IF phase and amplitude
-for the inject Tx, Tx gain for the measure Tx, Rx gain for the measure Rx. The
-Balance button carries the stage, e.g. *coarse phase 12/60*.
+If **Balance** reads *coarse phase 12/60*, you're looking at the current sweep and point. Each measurement reports the applied value, the metric and both gains. The server includes the latest report in `GET_DEVICE_STATUS`. The Monitor reflects it in the settings for injection phase and amplitude, measurement Tx gain and measurement Rx gain.
 
 The panel updates these controls without issuing new parameter commands. This
 prevents reflected progress values from competing with the balancer's own
@@ -109,12 +92,9 @@ A balance can take a minute or more, so it runs asynchronously:
    through `GET_DEVICE_STATUS`.
 3. A client worker polls every 0.5 seconds and updates the panel through Qt signals.
 
-Only one balance runs at a time; a second request is refused rather than queued.
+Run one balance at a time. If you send a second request while the search is active, the backend refuses it.
 
-Stopping the stream (or disconnecting, or shutting down) **aborts** a running
-balance. `DpicBalancer.should_abort` is consulted at every sweep point, so the
-search unwinds immediately instead of measuring a radio that is no longer
-transmitting, once per point, until its time budget expires.
+You can stop a run while it's balancing. Stop, disconnect and shutdown all ask the balancer to abort. `DpicBalancer.should_abort` is checked at each sweep point, so the search can exit without waiting out its entire time budget.
 
 Editing the channel map applies live, including the DPIC loop list: the
 backend rebuilds its sources and pairs from the new map, so a loop added in the
@@ -183,10 +163,7 @@ error for a loaded loop that breaks the rule.
 
 ## Stale reads
 
-The Rx path buffers deeply — roughly 20 packets plus whatever is queued — so a
-value read immediately after a phase or amplitude change still describes the
-*old* setting. Each measurement carries a sequence number, and the balancer
-waits for a measurement taken strictly after its last change. Using a measurement from before the update would bias the search.
+Change a transmitter's phase and the next buffer you read may still show the old value. Roughly 20 packets can be buffered before counting what BioView has queued. The balancer checks the measurement sequence and waits for one captured after the setting changed. Otherwise it could end up scoring the wrong phase.
 
 The metric is always the normalized mean baseband magnitude. It must not be
 derived from the first stored component: under `save_iq` that is `mean(Re{·})`,

@@ -199,13 +199,11 @@ nav:
     - Interprocess Communication: data-flow/ipc.md
     - Streaming and Recording: architecture/streaming.md
   - Guarantees:
-    - guarantees/index.md
     - Integrity: guarantees/integrity.md
     - Synchronicity: guarantees/synchronicity.md
     - Overhead: guarantees/overhead.md
     - Safety: guarantees/safety.md
   - Contributing:
-    - contributing/index.md
-    - Development Setup: contributing/dev-setup.md
+    - Contribution Guidelines: contributing/contribution-guidelines.md
     - AI Policy: contributing/agentic.md
     - Bugs and Features: contributing/reporting.md

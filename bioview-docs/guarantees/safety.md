@@ -1,6 +1,6 @@
 # Safety
 
-The Monitor, acquisition server and device groups run in separate processes. Each group opens its driver in its own child process. If a native driver crashes there, its exit ends acquisition for that group without taking down the Monitor or another group's interpreter. The file writer runs as a thread in the server. Losing the server therefore interrupts the recording for every group.
+If a driver crashes halfway through an experiment, you want to know what stopped and what you can still recover. The Monitor, server and device groups run in separate processes. A native driver crash can end its group's stream while the Monitor and other device processes stay up. The file writer lives inside the server, so losing the server interrupts the whole recording.
 
 ## When a component fails
 
@@ -14,6 +14,6 @@ The Monitor, acquisition server and device groups run in separate processes. Eac
 
 ## What the tests exercise
 
-The recording integrity tests feed known signals through simulated USRP, BIOPAC and microphone groups, then reopen the file to check sample identity, continuity and timing. Fixed-duration tests also check sample counts when Stop arrives late. These tests measure alignment against the simulated clocks. A physical instrument's capture delay requires a [measurement on its inputs](synchronicity.md#check-alignment).
+We feed known signals through simulated USRP, BIOPAC and microphone groups, then open the saved file and check what came back. That lets us check channel identity, continuity and timing against the simulated clocks. We also send Stop late in fixed-duration tests to check the sample counts. If you need to know the delay in your physical setup, measure it with a signal that reaches both inputs. [Check alignment](synchronicity.md#check-alignment)
 
-Fault-handling tests exercise dead and unresponsive children, startup timeouts, loss of the server connection and a disk-full write error. Reader tests cover missing trailers and truncated records. Together these cases check that the operator can identify a failure and that complete records remain accessible when the file header survives.
+A few tests deliberately make things go wrong. They stop or hang a child, time out a startup, disconnect the server or simulate a full disk. The reader tests give it files with a missing trailer or a truncated last record. We check that BioView reports the fault and that the reader can still open complete records when the header survives.

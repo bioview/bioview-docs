@@ -1,6 +1,6 @@
 # Microphones
 
-Use a built-in microphone, USB headset or audio interface to record speech alongside other signals. Each input channel appears as a separate row in the `.bvr` file at the rate negotiated with the device.
+You can start with the microphone already in your computer. A USB headset or audio interface works too. Give each input a label if you're recording audio alongside other signals. Each channel has its own row in the `.bvr` file at the rate agreed with the input device.
 
 ## A configuration
 
@@ -22,8 +22,7 @@ Use a built-in microphone, USB headset or audio interface to record speech along
 | `gain` | Multiplier on the samples. Adjustable while recording. | 1.0 |
 | `labels` | Channel names. | `Audio`, or `Audio1`, `Audio2` … |
 
-Audio is recorded and plotted at its full rate. The Configurator lists every input
-with the name to use in `device`.
+The backend sends audio to the recorder and Monitor at the input rate. If you're unsure what to put in `device`, look up the input's name in the Configurator.
 
 ## Choosing the input
 
@@ -38,10 +37,7 @@ with the name to use in `device`.
 
 ## Silence warning
 
-Digital silence can result from a muted, disconnected or zero-gain input, as
-well as a genuinely quiet signal. After five seconds of complete silence, the
-Monitor issues a warning. Check the selected input and operating-system sound
-settings; the warning clears when a signal returns.
+If the Monitor warns about silence, check the selected input, mute control and gain. It warns after five seconds of digital zeros, so the warning can also appear if the input really is quiet. Try making a sound near the microphone and check that the trace moves. The warning clears when a signal returns.
 
 ## Recording speech with instructions
 

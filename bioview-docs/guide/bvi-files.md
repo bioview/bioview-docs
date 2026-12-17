@@ -1,34 +1,37 @@
-# Writing a .bvi file
+# Designing an Experiment
 
-Write a `.bvi` file to specify which devices take part in a study, what to show during acquisition and where to save the recording. Use the [BVI Editor](../apps/bvi-editor.md) or edit the JSON directly. The [examples](examples.md) include complete files for individual devices and multimodal studies.
+BioView experiments are specified using a `.bvi` file. This is essentially a validated JSON file which tells BioView what the study should look like (which devices to use, what to plot, where to put the recording, and more). You can either set it up using the [BVI Editor](../apps/bvi-editor.md) or write the JSON yourself (just make sure to save it with the correct extension). If you already know which instruments you're using, you can choose to [start with a file you can adapt.](examples.md)
 
-## The shape of a file
+## File Structure
 
-Use one named block per device group. An Experiment block provides settings that apply to the whole study. For example, this complete file requests one microphone channel and asks the Monitor to plot it at startup.
+Each device (or group of devices working together) must be specified as its own named block. Within the clock, we put settings (which will be validated depending upon device type) that apply to the entire study including all [timed modes](../apps/monitor.md#routines). For example, below is a complete file with just one microphone. Further, the `display_sources` entry tells the Monitor to open with a plot for `MIC: Channel 1` when the devices start.
 
 ```json
 {
-    "Experiment": {"type": "EXPERIMENT", "display_sources": ["MIC: Audio"]},
-    "MIC": {"type": "MICROPHONE", "labels": ["Audio"]}
+    "Experiment": {
+        "type": "EXPERIMENT", 
+        "display_sources": ["MIC: Channel 1"]
+    },
+    "MIC": {
+        "type": "MICROPHONE", 
+        "labels": ["Channel 1", "Channel 2"],
+    }
 }
 ```
 
-* The **name** of a block (`MIC` in this example) is user-defined. It
-  identifies the group in plot titles (`RF: Tx1Rx1`), the status bar and the
-  recording.
-* `type` identifies the block as: `EXPERIMENT`, `USRP`, `BIOPAC` or `MICROPHONE`.
-* You can have several groups of one type, such as two USRP groups on different
-  frequencies. There is one Experiment block; if you leave it out, BioView uses
-  defaults.
+A few things that may be useful to note -
 
-When editing JSON manually, enclose text in double quotes and lists in square
-brackets. Omit a trailing comma after the final entry, and use lowercase `true`,
-`false` and `null`. If parsing fails, the Monitor's log identifies the affected
-line.
+* The **name** of a block (`MIC` in this example) is user-defined. It identifies the group in plot titles (`RF: Tx1Rx1`), the status bar and the recording.
+* `type` identifies the type of the block. It can either be `EXPERIMENT` or one of the [supported device types](../architecture/adding-a-backend.md#currently-supported-backends)
+* You can have several groups of one device type, such as two USRP groups on different frequencies. The exception is Experiment blocks which are limited to one per study configuration.
 
-The Monitor checks the file before it starts the session. A misspelled key such as `tx_gian` prevents the configuration from loading. Open the file in the BVI Editor, correct the issue under **Checks**, then save and reopen it.
+Be extra careful when editing JSON manually - any invalid keys will not be read and syntax errors may cause subsequent keys to fall back to default values. *Of course, errors will be listed outright in Monitor's logs so you won't be left in the dark.*
 
-## Experiment block
+## Block Description
+
+Find below a brief descriptive example of different types of blocks. Of course, these are only indicative and may not always be up-to-date or fully comprehensive owing to the large number of configuration variables present. As above, try using the Editor for everything.
+
+### Experiment
 
 ```json
 "Experiment": {
@@ -57,11 +60,9 @@ Saving needs both `save_dir` and `file_name`. If `save_dir` does not exist on th
 server, the recording is written to the server's working folder and the
 Monitor's log reports the resulting path.
 
-### Routines
+#### Routines
 
-A routine is a recording of fixed length, optionally with instructions for the
-participant. Routines appear in the Monitor's **Run Routine…** menu; free-running
-recording with **Start** is always available as well.
+If every participant should spend the same amount of time on a task, put it in a routine. You can also give the participant a text, audio or video prompt. The Monitor lists the routines under **Run Routine…**. You can still use **Start** to record a baseline of whatever length you need.
 
 ```json
 "routines": [
@@ -103,15 +104,9 @@ A routine needs a recording folder and file name. Check its duration in the Edit
     speakers. Set `audio_output_device`; the Monitor's log lists the outputs it
     found when the file is opened.
 
-## Device blocks
+## Device Blocks
 
-Each device type has its own page with setup steps and every setting:
-
-* [USRP](devices/usrp.md): radar transmit/receive with one or more radios.
-* [BIOPAC](devices/biopac.md): MP36, MP150, MP160 units.
-* [Microphone](devices/microphone.md): any audio input.
-
-A short version of each:
+A short example snippet for each is shown below:
 
 === "USRP"
 
@@ -133,9 +128,6 @@ A short version of each:
     }
     ```
 
-    `hardware` lists your radios by the name the [Configurator](../apps/configurator.md)
-    shows. Lists such as `tx_gain` have one value per channel.
-
 === "BIOPAC"
 
     ```json
@@ -148,9 +140,6 @@ A short version of each:
     }
     ```
 
-    `channels` switches each analog input on (`1`) or off (`0`); `labels` names
-    the inputs that are on, in order.
-
 === "Microphone"
 
     ```json
@@ -162,14 +151,6 @@ A short version of each:
     }
     ```
 
-    `device` can be `"default"` or part of the input's name as the operating system
-    shows it.
+## Updating Configuration Files
 
-## Changing a configuration during a session
-
-The Monitor's **Configure** button opens the loaded `.bvi` as an editable list.
-**Apply** sends changed device settings to the running devices; settings that are
-only read when a device opens (sample rate, channels, the radios in a group) take
-effect at the next **Initialize**. The dialog identifies these deferred changes.
-**Apply & Save** also writes the file. Most device settings, such as gains, can
-also be changed live in the device panels.
+`.bvi` files can be edited offline using the Editor or by using the **Configure** button in Monitor. In both cases, the new file will need to be loaded in for changes to take effect. Broadly, both draw from the same shared UI... it's just that one is implemented as a standalone app and the other stays as a modal. 

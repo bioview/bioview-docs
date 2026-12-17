@@ -1,8 +1,8 @@
 # Recording from another computer
 
-![](/assets/server-showcase.svg)
+![BioView Server showing connection settings and activity](../assets/server-showcase.svg)
 
-Run the Server on the computer attached to the instruments and the Monitor on the operator's computer. The study's recording folder must be accessible to the Server. Participant instructions play on the computer running the Monitor.
+If the instruments are attached to a lab computer and you want to run the study from your laptop, open **BioView Server** in the lab and the **Monitor** on your laptop. The Server handles the instruments and saves the recording. The Monitor gives you the controls and plots and plays any instructions you've configured for the participant.
 
 --8<-- "includes/diagrams/remote.html"
 
@@ -18,27 +18,21 @@ Run the Server on the computer attached to the instruments and the Monitor on th
 | **Always allow** | Addresses or computer names admitted without asking. |
 | **Control port**, **Data port** | 8998 and 8999 unless something else uses them. Both must be open in this computer's firewall. |
 
-The window lists the connected clients. Leave it running for the whole
-session.
+Leave the Server window open for the session. When the Monitor connects, you'll see it in the connected-client list.
 
 ## On your computer
 
-1. Start the Monitor with your `.bvi`.
-2. Open **More…** in the status bar. Scanning lists BioView servers on your local
-   network. If the acquisition computer is not found (it is on another subnet, or
-   behind a VPN), press the keyboard button and type its address or name.
-3. Connect, then Initialize as usual.
+1. Open your `.bvi` in the Monitor.
+2. Select **More…** in the status bar and scan for the server. If the acquisition computer is on another subnet or behind a VPN, use the keyboard button to enter its name or address.
+3. Connect to that server, then select **Initialize**. The rest of the experiment works as it does with a local server.
 
 ## Things to know
 
 * **Recordings are saved on the acquisition computer.** `save_dir` in your `.bvi`
   is a folder on that computer. If it does not exist there, the recording goes to
   the server's working folder and the Monitor's log names the file.
-* **The display stream crosses the network; the save stream stays here.** The
-  server sends display sources even if you have not selected them for plotting.
-  For a USRP, `display_downsample_factor` reduces network traffic without changing
-  the saved rate. BIOPAC and microphone display streams behave differently.
-* **Instruction media play on your computer**, the one running the Monitor.
+* **An empty plot grid can still use network bandwidth.** The server sends the available display sources even when you leave their plots hidden. For a USRP, increase `display_downsample_factor` to send fewer display samples and keep the same saved rate. BIOPAC and microphone streams use different display rules. [Streaming and recording](../architecture/streaming.md)
+* **Check where the participant will hear the instructions.** Media play on the computer running the Monitor, so choose its audio output in the study configuration.
 * Several Monitors (and a Configurator) can be connected to one server; they all
   see the same devices and the same stream.
 * The handshake checks the BioView protocol name and version. The server applies **Who may connect** to decide which computers it admits.

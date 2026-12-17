@@ -1,10 +1,6 @@
 # USRP radios
 
-BioView uses Ettus Universal Software Radio Peripheral (USRP) devices for RF
-sensing. Transmit channels generate the configured waveform, and receive channels
-measure the resulting signals. Each selected transmit/receive pair produces a
-source such as `RF: Tx1Rx1`. Multiple radios can be combined into one device group
-to increase the available channel count.
+If your study uses RF sensing, a USRP group is where you describe the radios, the waveform and which transmit and receive channels to use. A plot named `RF: Tx1Rx1` is the signal from the first measurement transmitter to the first measurement receiver in the `RF` group. If you need more channels, you can put several radios in that same group.
 
 Supported: **B200, B210, B200mini, B205mini** (USB), **N200, N210, X300, X310**
 (Ethernet), **N300, N310, N320, N321** (Ethernet). Other models open with B210
@@ -22,7 +18,7 @@ defaults and BioView tells you which settings to supply.
 
 ### Networked radios
 
-The computer needs an address on the radio's network:
+If your Ethernet radio doesn't show up, check the address of the network adapter that's actually cabled to it. The computer and radio need to be on the same subnet.
 
 1. Find the radio's address. Factory defaults are `192.168.10.2` (N2xx, X3xx 1 GbE,
    N3xx SFP0), `192.168.40.2` (X3xx 10 GbE) and `192.168.20.2` (N3xx SFP1).
@@ -118,7 +114,7 @@ For measurements across two radios, use a common 10 MHz reference to limit relat
 
 ## What gets recorded
 
-By default, the server records amplitude and phase for each measurement pair, even when the Monitor plots only amplitude. Set `save_iq` to record the in-phase and quadrature components of the demodulated signal. The saving and display rates are set separately.
+You can keep the live plots simple and still save what you'll need for analysis. By default, the server records amplitude and phase for each measurement pair, even if you only plot amplitude. Set `save_iq` if you want the in-phase and quadrature components of the demodulated signal. You can also set the saving and display rates separately.
 
 --8<-- "includes/diagrams/cw-signal.html"
 

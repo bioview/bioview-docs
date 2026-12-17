@@ -1,9 +1,6 @@
 # Troubleshooting
 
-Open **BioView Bug Reporter** and select the run that matches the time of the
-problem. For a device or recording fault, start with the **Server** log on the
-acquisition computer. For a server that failed to start, check **Server console**.
-See [Collect logs with BioView Bug Reporter](../contributing/reporting.md#collect-logs-with-bioview-bug-reporter).
+If a device won't connect, a plot looks wrong or you can't find a recording, start with the message BioView gave you. Open **Bug Reporter** and select the run from around the time it happened. For device and recording errors, look at the **Server** log on the computer with the instruments. If the server never came up, try **Server console**. [Collect logs with BioView Bug Reporter](../contributing/reporting.md#collect-logs-with-bioview-bug-reporter)
 
 ## Networking issues
 
@@ -28,11 +25,11 @@ The scan checks local networks, up to a /24 on each. A server on another subnet
 or behind a VPN may not appear. Use the keyboard button beside the scan button
 and enter the server's address or hostname.
 
-If it still does not answer, check that:
+If you can enter the address and still get no reply, check these in order.
 
-1. the server is running on the acquisition computer;
-2. its admission settings allow your computer to connect;
-3. its firewall allows the selected control and data ports.
+1. Make sure the server is running on the acquisition computer.
+2. Check that its connection settings admit your computer.
+3. Check that the firewall allows the selected control and data ports.
 
 See [recording from another computer](../apps/remote.md).
 
@@ -64,7 +61,7 @@ The [BIOPAC guide](../guide/devices/biopac.md) covers setup and device codes.
 
 The installers include UHD. When running from source, check that UHD 4.11's
 Python bindings are installed in the same environment as BioView. See
-[setting up BioView from source](../contributing/dev-setup.md#setting-up).
+[setting up BioView from source](../contributing/contribution-guidelines.md#setting-up).
 
 ### USRP device not found
 
@@ -95,8 +92,7 @@ lower sample rate or check the Hardware API setup. See
 
 ### Data drops
 
-Find the queue named in the log. It identifies the path falling behind, rather
-than proving one particular hardware fault.
+Start with the queue named in the log. A dropped display chunk may only affect what you saw during the run. A dropped save chunk affects the recording itself.
 
 | Where chunks are dropped | What to check | Effect |
 | --- | --- | --- |
@@ -104,10 +100,7 @@ than proving one particular hardware fault.
 | Save queue | Disk activity, the destination drive, and recorder load | Missing saved chunks appear as gaps in the recording. |
 | Display or shared data queue | Network throughput and display load | Live plots lose chunks; a display-only drop does not remove saved samples. |
 
-For display problems, try fewer plots, a shorter display duration, or a lower
-USRP display rate. For persistent save drops, check storage throughput and the
-saved rate. The [streaming path](../architecture/streaming.md) explains the
-separate queues and their drop policies.
+If the plots are falling behind, try fewer plots, a shorter display window or a lower USRP display rate. If the save queue keeps dropping data, check the sustained write speed of the destination and the rate you're trying to record. [Streaming and recording](../architecture/streaming.md)
 
 ### High CPU utilization
 

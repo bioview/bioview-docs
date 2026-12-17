@@ -1,6 +1,6 @@
 # Client–server control
 
-A Monitor button initiates a request to the acquisition server. The server owns the device state, so a second client connected to the same server observes the same group status. Each command reply goes to the window that sent the request.
+Press **Initialize** in one Monitor and you'll see the device status change in any other Monitor connected to that server. The server owns that state and shares it through status requests. The reply to **Initialize** itself goes back to the window that asked.
 
 ## Establish the session
 
@@ -16,7 +16,7 @@ The client probes the server's control port (8998 by default) with `DISCOVER_SER
 
 --8<-- "includes/diagrams/start-streaming.html"
 
-`START_STREAMING` has a different completion point from Initialize. The server waits for the initialized backends to start. When recording is enabled, it sets the common start time and opens the file after they succeed. The reply includes the recording path when a writer is active and any recording warnings. A window can therefore show a live signal even when saving failed.
+When you press **Start**, the `START_STREAMING` reply waits for the initialized backends to start. If you chose to record, the server then sets the common start time and opens the file. Check that the reply carries a recording path if you need to know that saving started. You can see a live signal even when the writer couldn't open a file.
 
 At `STOP_STREAMING`, the server fixes the end time, allows a bounded interval for the save stream to reach it, stops the groups and closes the writer. The existing data connection can receive samples from the next run.
 

@@ -1,6 +1,6 @@
 # Microphone backend
 
-`MicrophoneBackend` opens the input through PortAudio using `sounddevice`. The acquisition worker delivers one row per channel to both the recording and display queues at the negotiated rate. See [microphone setup](../guide/devices/microphone.md) for selecting and checking an input.
+A stereo input gives you two rows, one per channel. `MicrophoneBackend` opens the input through PortAudio using `sounddevice`, and the acquisition worker delivers those rows to both the recorder and the Monitor at the rate the device accepts. If you're trying to choose an input, start with the setup guide. [Microphone setup](../guide/devices/microphone.md)
 
 ## Configuration
 
@@ -47,10 +47,7 @@ rate, it tries the device's native rate, then 48, 44.1, 32, 22.05, 16, 11.025,
 and 8 kHz. A fallback is reported in the log. Samples are captured at the
 negotiated rate without resampling.
 
-Rate negotiation runs in the parent process so the advertised sources already
-carry the correct `display_rate`. That same rate is used in the recording
-metadata. A 44.1 kHz capture after a 16 kHz request therefore reads back with
-the correct time axis.
+If you ask for 16 kHz and the input opens at 44.1 kHz, the file should still play back at the right speed. Rate negotiation runs in the parent process before it advertises the sources. Both `display_rate` and the recording metadata get the achieved 44.1 kHz rate.
 
 ??? note "Why the probe opens a stream"
 
@@ -85,10 +82,7 @@ The PortAudio stream opens at Start and closes at Stop. Its callback copies
 frames and the capture timestamp into a bounded queue. The acquisition worker
 then handles conversion, gain, silence detection, and save/display delivery.
 
-Host overflows and chunks lost before conversion are logged together, with
-rate-limited warnings. These losses happen before the emitted-sample counter
-advances, so they are not reliably represented by sample-index gaps. Check the
-capture-loss warnings when assessing timing or completeness.
+If the host overflows or a chunk is lost before conversion, look for a capture-loss warning. Those losses can happen before the emitted-sample counter advances, so some won't show up as gaps by sample index. Check the log as well as the file if you're assessing completeness.
 
 If a converted chunk is dropped by the save queue, its sample indices have
 already been counted. The writer can detect that loss as a gap. See

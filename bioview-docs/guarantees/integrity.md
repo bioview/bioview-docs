@@ -1,6 +1,8 @@
 # Integrity
 
-During a recording, the acquisition server appends sample records to the `.bvr` file as the experiment runs. Closing the file adds the end time, annotations, parameter changes and per-device totals. The reader can recover samples without that final metadata.
+![](https://imgs.xkcd.com/comics/data_error_2x.png)
+
+So as to avoid data errors *(and the potential catastrophic fallout)*, BioView tries to ensure data integrity by prepending and appending metadata sample records to `.bvr` recording files during experiment runs. Metadata also includes information on start/end times, target sample rates, measured sample rates, annotations, parameter changes, and more. For convenience, all metadata is easily viewable in [Viewer](/apps/viewer)
 
 ## What survives a crash
 

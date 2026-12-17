@@ -1,6 +1,6 @@
 # USRP backend
 
-`USRPBackend` uses UHD's Python bindings to configure Ettus B2xx, N2xx, X3xx and N3xx radios. A group can include several radios. The backend maps their physical channels to transmit–receive pairs for processing. See the [USRP guide](../guide/devices/usrp.md) for setup and a two-transmitter example.
+If you put two Ettus radios in a group, the Monitor can show their transmit and receive pairs together. `USRPBackend` uses UHD's Python bindings to configure B2xx, N2xx, X3xx and N3xx radios and decides how their physical ports map to rows in a recording. If you're still wiring up the radio, start with the device guide. [USRP setup](../guide/devices/usrp.md)
 
 ## Prerequisites
 
@@ -21,9 +21,7 @@ version's Python bindings.
 
 ## Device names
 
-`uhd.find` reports a radio's EEPROM name. BioView layers a **user-assigned
-alias** on top of it, keyed on the radio's serial and stored on this machine —
-no EEPROM is ever written. That makes renaming safe and reversible.
+You can give a radio a name that makes sense in your study, such as `ChestRadar`. BioView looks it up by serial number on the acquisition computer. The alias is stored there, and UHD can still see the name in the radio's EEPROM.
 
 Two caches back this:
 
@@ -86,7 +84,7 @@ radio; per-channel lists are in each radio's local channel order.
 
 ## Channel addressing and MIMO
 
-A USRP group presents its radios as one device. The backend assigns separate, zero-based global indices to transmit (Tx) and receive (Rx) channels. It walks the radios in `hardware` order, then the entries in each radio's `tx_channels` and `rx_channels` lists. Each pair and cancellation loop in `channel_map` uses the resulting global indices.
+Two radios can both have a local Tx 0. To tell them apart in `channel_map`, number the transmitters across the whole group starting at 0, and do the same for the receivers. Use the order in `hardware`, then each radio's `tx_channels` and `rx_channels` order. These are the indices to use for pairs and cancellation loops.
 
 ```json
 "hardware": {
@@ -187,12 +185,7 @@ to 1, phases to 0, and IFs to 10 %, 15 %, 20 % … of the sample rate.
 
 ## Sample rate
 
-The N2xx, X3xx and N3xx divide a fixed master clock (100, 200 and 125 MHz), so
-not every rate is reachable: 3 MS/s becomes 3.0303 MS/s on an N210. Once the
-radios are open BioView reads back the rate they reached and runs the whole
-group at it — demodulation, the saved rate and the plot axis — and says so
-when the group connects. A group whose radios reach different rates is refused. The B2xx
-picks its master clock to suit the rate, so it reaches it exactly.
+If you request 3 MS/s on an N210, you get about 3.0303 MS/s. Rates on N2xx, X3xx and N3xx radios depend on available divisors of the master clock. At connection, BioView reads back the rate the device reached and uses it for demodulation, saving and plotting. The radios in a group have to agree on that rate to initialize. A B2xx can select a master clock to suit the requested rate.
 
 ## Clocks and timing
 
@@ -203,11 +196,7 @@ reference that does not lock within a second fails the open.
 
 At initialization, the backend sets each radio's time counter to zero. With a shared PPS reference, it schedules the reset for the next pulse edge. With internal timing, it issues a separate host command to each radio, so the counters can start at different times. A shared 10 MHz reference also controls relative frequency drift when a transmitter and receiver are on different radios. The Monitor identifies pairs that use independent clocks.
 
-Every receive is placed by the radio's own timestamp, not by counting what
-arrived. A read that returns nothing, or an overflow, leaves a gap in the
-recorded sample index instead of repeating stale samples, and a stretch that
-any radio of the group is missing is dropped for all of them so their rows stay
-aligned. The recorded wall-clock offsets come from the radios' clock too.
+If one radio misses a block, its next good buffer still carries the radio's original timestamp. The group omits the interval that any radio missed so its rows stay aligned. You can see the loss as a gap in the sample index. The timestamp on that buffer also gives the recorder its wall-clock offset.
 
 ## Warnings at connect
 
@@ -246,7 +235,7 @@ The [CW, FMCW and pulsed Doppler schemes](signal-schemes.md) use the same receiv
 
 ### Amplitude and phase
 
-The backend derives normalized magnitude and unwrapped phase from the same complex baseband average, after removing the static transmit phase. By default each pair streams amplitude. Setting `"components": ["amplitude", "phase"]` streams both in adjacent rows, for example `Tx1Rx1` and `Tx1Rx1_Phase`. The study's `display_sources` selects which streamed rows open plots.
+If you want both amplitude and phase in the Monitor, set `"components": ["amplitude", "phase"]`. Each pair then supplies adjacent rows such as `Tx1Rx1` and `Tx1Rx1_Phase`. Use `display_sources` to choose which ones open plots. The default stream carries amplitude. Both values come from the same complex baseband average after the backend removes the static transmit phase.
 
 The save stream can carry both components with one display row per pair. With `save_both_components` enabled, the default, the writer stores them as paired records in that case. When both components are streamed, each is saved as its own row. Use `save_both_components: false` to save only the streamed rows. With `save_iq: true`, the two slots carry I and Q, and the streamed `_Phase` label refers to Q. See [What is streamed and what is recorded](configuration.md#what-is-streamed-and-what-is-recorded).
 

@@ -1,6 +1,6 @@
 # Protocol
 
-A measurement passes through three representations in BioView. A study file describes which signals to acquire, a display frame identifies the channels reaching the Monitor, and a recording preserves the samples and their timing. The group name connects these representations. For example, a BIOPAC block named `Physio` can expose channel `ECG` as `Physio: ECG` in the Monitor.
+Say your study has a BIOPAC block called `Physio` with a channel labelled `ECG`. That group name goes from the `.bvi` to the server and the saved file, and you see `Physio: ECG` in the Monitor. This section explains what each part needs to know along the way, from configuration keys to the timestamps in the recording.
 
 ## Before acquisition
 
@@ -12,7 +12,7 @@ A measurement passes through three representations in BioView. A study file desc
 
 ## Interpreting a radio channel
 
-The [USRP channel map](usrp.md#channel-addressing-and-mimo) identifies the physical transmitter and receiver that produce a row. The [waveform and demodulation reference](signal-schemes.md) explains how the backend derives its values. For a cancellation loop, the [DPIC reference](dpic.md) defines the measurement pair, injection channel and search parameters.
+If you're looking at a row called `Tx1Rx1`, use the channel map to find which physical ports it came from. Then look up how the waveform was demodulated or how a cancellation loop used an extra transmitter. [Channel addressing and MIMO](usrp.md#channel-addressing-and-mimo) · [Waveforms and demodulation](signal-schemes.md) · [DPIC](dpic.md)
 
 ## During and after acquisition
 

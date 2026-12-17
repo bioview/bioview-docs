@@ -1,6 +1,6 @@
 # Streaming and recording
 
-Each backend produces two streams. The recording stream carries samples to a writer on the acquisition computer. The display stream carries samples and source labels to connected Monitors. This separation lets a USRP plot run at a lower rate while the server records the signal at the study's selected rate.
+If you save RF data at 10 kHz, you rarely need every one of those samples on the screen. BioView gives each backend a save stream for the recorder and a display stream for connected Monitors. You can lower the display rate and keep the saved signal at the rate you chose for analysis.
 
 --8<-- "includes/diagrams/streaming.html"
 
@@ -9,14 +9,11 @@ For a USRP, receive workers first put raw buffers into a per-radio Rx queue
 microphone groups have their own acquisition workers. All use
 `AcquisitionWorker.deliver` to hand off save and display chunks.
 
-The server creates one `BvrWriter` for the active recording and combines every
-group's save stream into that file. The client receives the display stream
-and the recording's path, rather than writing a file from network data.
+The server starts one `BvrWriter` for the run and writes every group's save stream into a single file. If you're running the Monitor remotely, you'll see the saved path in the Monitor even though the file lives on the acquisition computer.
 
 ## Chunks
 
-A chunk is one receive buffer — roughly 40 ms at 1 MSps with the default USRP
-buffering. Every stage below counts in chunks.
+The queues count chunks. With default USRP buffering at 1 MS/s, one receive buffer covers roughly 40 ms. That gives you a sense of the time involved when a log reports a dropped buffer.
 
 The wire payload is
 `[Total Length (4)][Header Length (4)][JSON header][raw float32 data]`. The
@@ -32,9 +29,7 @@ type, so a reader still opens older float64 files.
 
 ## Bounded queues and drop policy
 
-An unbounded queue can accumulate data when a consumer cannot sustain the
-producer's rate, increasing both memory use and latency. BioView therefore uses
-fixed-capacity streaming queues with explicit drop policies and loss counters.
+Say the disk stalls for a moment while the sensors keep running. A queue can absorb a short stall, but an unlimited backlog would keep using more memory and put you further behind. Each queue has a fixed capacity, with a rule for what it drops when it's full.
 
 | Queue | Depth | Policy |
 | --- | --- | --- |
@@ -87,10 +82,7 @@ settings.
 
 ## The recording window
 
-After every group starts, the server sets the recording's `t0` and opens the
-file. The writer trims samples before `t0`; each device's first retained sample
-lies on its own sampling grid. This defines a common window rather than a
-shared physical clock.
+Your devices can take different amounts of time to start. The server waits for all of them, sets `t0` and opens the file. The writer trims anything before `t0`, and each device keeps its own sample spacing. That gives you a common window even if the devices use independent clocks.
 
 --8<-- "includes/diagrams/recording-window.html"
 
@@ -104,10 +96,7 @@ data. See [the .bvr format](../reference/bvr-format.md#one-window-for-every-devi
 
 ## Display decimation
 
-The Monitor sizes each plot buffer from the source's advertised display frequency
-(`DataSource.display_rate`) and the visible time window. When the window would
-exceed 2,000 points, the Monitor averages groups of consecutive samples and
-carries any partial group into the next display update.
+If you widen the display window, the Monitor works out how many points it would need at that source's `display_rate`. Above 2,000 points it averages groups of consecutive samples, carrying any partial group into the next update.
 
 For BIOPAC, every acquired sample reaches the display, so the advertised display
 rate is the sample rate. Its `display_downsample_factor` sets chunk size rather

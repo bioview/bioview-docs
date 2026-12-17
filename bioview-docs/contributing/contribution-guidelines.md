@@ -1,9 +1,6 @@
 # Contribution Guidelines
 
-Contributions may extend device support, improve the implementation or
-documentation, or report reproducible faults. This page describes the development
-environment and review requirements. Agent-assisted contributions are also
-subject to [Contributing with an agent](agentic.md).
+If you've added support for a device, found something we can improve or worked out how to reproduce a stubborn bug, we'd like to hear about it. Start by getting the project running locally, then make a change a reviewer can reproduce and understand. If you use a coding agent along the way, the same review expectations apply. [AI Policy](agentic.md)
 
 ## Development setup
 
@@ -16,8 +13,7 @@ subject to [Contributing with an agent](agentic.md).
   real radios (see [Driver Requirements](../installation.md#driver-requirements)).
 * **BHAPI (`mpdev.dll`)**, Windows only, only for a real BIOPAC unit.
 
-None of the device drivers is needed for the test suite, which runs every backend
-over simulated hardware.
+You can start even if the lab is closed and you don't have a radio or BIOPAC unit handy. The regular test suite runs the backends with simulated devices, so it doesn't need their drivers.
 
 ### Setting up
 
@@ -76,8 +72,7 @@ installer/             # installers for all three platforms, driven by build.tom
 
 ## Code rules
 
-BioView is pre-1.0 and headed for review as research software, so readability by a
-human reviewer comes first.
+Write code you can walk another researcher through. When someone opens your change in review, they should be able to follow the device setup, what can fail and how the run gets cleaned up. A small change with a clear reason is much easier to review.
 
 * **No backward compatibility before 1.0.** No shims for old data formats,
   configuration keys or clients. Rename a key everywhere instead.
@@ -133,9 +128,8 @@ Linux, macOS and Windows for every pull request.
 
 ## Pull requests
 
-* Describe the behaviour before and after, the scope, and how you validated it:
-  which checks ran, what was tried on real hardware, and what was not.
-* Keep a pull request to one change. Remove unrelated edits.
+* Tell us what happened before the change, what happens with it and how you checked. Name the tests you ran and the actual hardware you tried, if any.
+* Keep the pull request focused. A reviewer should be able to explain what it does without sifting through unrelated edits.
 * Open unfinished work as a draft and say what is missing.
 * Leave version bumps and releases to the maintainer (`tools/release.py`).
 * Link the issue the change addresses, if there is one.

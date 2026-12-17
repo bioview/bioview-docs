@@ -1,8 +1,8 @@
 # Viewer
 
-![](/assets/viewer-showcase.svg)
+![BioView Viewer displaying recorded traces and the inspector](../assets/viewer-showcase.svg)
 
-Use the Viewer to inspect signals around a marked event, measure a channel or export data for analysis. Open a recorded `.bvr` file directly on the computer where you want to analyze it.
+Once you've collected a recording, open it in the Viewer to see what happened. If you marked an event in the Monitor, you can jump straight to it, put the signals you care about side by side, and try a filter before exporting anything. You only need the `.bvr` file on the computer you're using for analysis.
 
 ## Opening a recording
 
@@ -13,9 +13,7 @@ the toolbar. **Recent** lists the last files you opened. From a terminal:
 bioview-viewer session.bvr
 ```
 
-The Viewer initially plots up to six channels. Select or clear channels under **Signals**, or type part of a channel name in **Find a signal**. Each selected channel has its own trace.
-
-Use **Link time** to pan and zoom all traces together. Drag the highlighted interval in the overview to move through the recording, or select **Fit all** to see its full duration.
+The Viewer starts with up to six traces. You can change those under **Signals**, or use **Find a signal** if you're looking for one channel in a long list. Turn on **Link time** if you want to zoom in on the same interval in every trace. To move around a long run, drag the highlighted interval in the overview. **Fit all** takes you back to the full recording.
 
 ## Events
 
@@ -26,7 +24,7 @@ Use the inspector's **Events** list to jump to a marker. The toolbar's **Events*
 
 ## Preprocessing
 
-Open **Edit chain** or select a stage in the inspector. Preview the result on a trace and toggle **Preprocessing** to compare it with the original. **Save preset** writes the settings to JSON for reuse with another recording.
+Open **Edit chain** or select a stage in the inspector. Try the settings on a trace, then toggle **Preprocessing** to check the effect against the original. Once you have a chain you want to use for every participant, select **Save preset** to save it as JSON and load it in the next recording.
 
 ### Stage order
 
@@ -57,10 +55,7 @@ The Viewer draws each device from its first sample at its nominal rate. It compa
 
 ## Measuring
 
-* **Statistics** gives per-channel summaries for the plotted channels.
-* **Spectrum** shows the power spectrum of a channel.
-* **Details** shows what the recording contains: devices, rates, channel names,
-  start time, length, gaps and the configuration it was recorded with.
+If a signal looks odd, **Statistics** gives you a quick summary of each plotted channel, and **Spectrum** lets you check where its power sits in frequency. **Details** is where to look for the device and channel names, sample rates, start time, duration, gaps and the configuration used for that run.
 
 ## Using recordings in Python
 

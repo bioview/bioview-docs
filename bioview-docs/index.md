@@ -2,7 +2,7 @@
 
 BioView is a research tool focused at biomedical researchers for accurate data acquisition aimed at being GUI-first and provide high throughput with a low overhead. BioView is designed to be [easily extensible](architecture/adding-a-backend.md) while providing guarantees on [data integrity](guarantees/integrity.md), [synchronicity](guarantees/synchronicity.md), and [safety](guarantees/safety.md).
 
-Currently, BioView works with the following hardware acquisition systems *(additional systems will be implemented as need arises or you may submit your own implementations by [raising a pull request](contributing/dev-setup.md))* -
+Currently, BioView works with the following hardware acquisition systems *(additional systems will be implemented as need arises or you may submit your own implementations by [raising a pull request](contributing/contribution-guidelines.md))* -
 
 - Ettus Universal Software Radio Peripheral (USRP) devices
 - BIOPAC MP Series of Devices

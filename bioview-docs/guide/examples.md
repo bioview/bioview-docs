@@ -1,6 +1,12 @@
 # Example configurations
 
-Download a `.bvi` for the instruments in your study and open it in the [BVI Editor](../apps/bvi-editor.md). Set `save_dir` to a folder on the acquisition computer, choose a `file_name` for the session and replace the radio names under `hardware` with those shown in the [Configurator](../apps/configurator.md). For a routine, supply the instruction files referenced by the example.
+Pick an example that's close to your setup and open it in the BVI Editor. There are a few things you'll almost always change before running it.
+
+1. Set `save_dir` to a folder on the acquisition computer and give the run a `file_name`.
+2. If you're using radios, replace the names under `hardware` with the ones you see in the Configurator.
+3. If the file defines routines with instructions, put those text or media files where the configuration says to look for them.
+
+[BVI Editor](../apps/bvi-editor.md) · [Configurator](../apps/configurator.md)
 
 ## Physiology
 
@@ -8,8 +14,7 @@ Download a `.bvi` for the instruments in your study and open it in the [BVI Edit
 
 [Download `ecg_respiration_biopac.bvi`](../examples/ecg_respiration_biopac.bvi){ download }
 
-Two BIOPAC inputs at 1 kHz, a free-running baseline and a paced-breathing routine
-that shows one line of `paced_breathing.txt` every five seconds.
+Use this if you're recording ECG and respiration on two inputs at 1 kHz. You can run the baseline or start a paced-breathing routine that shows the participant one line from `paced_breathing.txt` every five seconds.
 
 ```json
 --8<-- "examples/ecg_respiration_biopac.bvi"
@@ -111,8 +116,7 @@ of silence between chirps. See [Signal schemes](../reference/signal-schemes.md).
 
 [Download `multimodal_radar_biopac_mic.bvi`](../examples/multimodal_radar_biopac_mic.bvi){ download }
 
-The three device types in one session, started together and recorded into one
-file.
+If you want radar, physiology and audio in a single run, this file puts all three on the same recording timeline and keeps each device's own saved sample rate.
 
 ```json
 --8<-- "examples/multimodal_radar_biopac_mic.bvi"

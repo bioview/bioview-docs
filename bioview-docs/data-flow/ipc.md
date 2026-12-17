@@ -1,6 +1,6 @@
 # Interprocess communication
 
-The server holds a Python object representing each group. Its device command loop runs in a child process with its own interpreter. Calling the parent object's `start_streaming()` sends work across that boundary. In the child, `_start_streaming()` performs the device operation.
+When you're following a call in code, notice which process you're in. The server has a Python object for each group. Call `start_streaming()` on that object and it sends a request to the child process, where `_start_streaming()` actually talks to the device.
 
 ## Requests and replies
 
@@ -12,7 +12,7 @@ The server holds a Python object representing each group. Its device command loo
 
 Each backend has its own response queue. The parent matches replies by request ID and can temporarily hold a reply for a different outstanding request. If a child exits during a request, the parent can report the exit code. If a request times out, the error identifies the group and the operation.
 
-The default backend wait is 10 s. Initialization allows 150 s, Start 5 s, and Stop and Disconnect 15 s each. These limits apply to the server waiting for one child. The client's [network timeouts](../reference/protocol.md#timeouts) apply to a different boundary.
+If a child stops answering, the ordinary backend wait is 10 seconds. Initialization gets 150 seconds, Start gets 5, and Stop and Disconnect get 15 each. When you're diagnosing a timeout, check who was waiting. These limits apply between the server and a child. [Client network timeouts](../reference/protocol.md#timeouts)
 
 A live parameter change takes a shorter path. The parent updates its local metadata and enqueues `UPDATE_RUNNING_PARAMETER` for the child. The server can return the source list before the driver finishes applying the setting.
 
@@ -23,4 +23,4 @@ A live parameter change takes a shorter path. The parent updates its local metad
 | `SaveForwarder` | `save_data_queue` | `BvrWriter` writes the device's rows at the saved rate. |
 | `DisplayWorker` | `data_queue` | The data sender forwards samples and their ordered source descriptors to connected clients. |
 
-The acquisition worker first delivers samples to bounded queues within its group. The forwarders then put messages on the server's output queues. A multiprocessing queue serializes its payload across the process boundary. For a USRP, raw radio buffers stay in the backend while demodulated rows cross that boundary. [Streaming and recording](../architecture/streaming.md#bounded-queues-and-drop-policy) gives the queue depths and explains which samples can be lost under load.
+Samples first go into small queues within the group. The forwarders then put them on the two shared server queues above. Crossing a process boundary means serializing the data. A USRP does the demodulation before that step, so the raw buffers stay with the backend and the reduced rows cross to the server. [Queue depths and drop policies](../architecture/streaming.md#bounded-queues-and-drop-policy)

@@ -1,12 +1,12 @@
 # AI Policy
 
-Contributions developed with coding agents, including Claude Code, Codex, Copilot, Cursor, Gemini, and local LLMs, follow the same [contribution guidelines](dev-setup.md) and review process as other contributions. While we appreciate proactive identification of an assistive agent, the project does not have a strict requirement on contributors to identify the tools used to prepare a change. Regardless of how a contribution was implemented, every contribution must satisfy the following criteria -
+Contributions developed with coding agents, including Claude Code, Codex, Copilot, Cursor, Gemini, and local LLMs, follow the same [contribution guidelines](contribution-guidelines.md) and review process as other contributions. While we appreciate proactive identification of an assistive agent, the project does not have a strict requirement on contributors to identify the tools used to prepare a change. Regardless of how a contribution was implemented, every contribution must satisfy the following criteria -
 
 ## 1. Code Hygiene
 
 We want BioView to remain readable, clean, and maintainable. A part of this consists of ensuring code changes do not come with unnecessary cruft or unnecessarily verbose code (such as overtly defensive code that is very common with AI agents). *Remember, quality over quantity*
 
-- **Follow [coding guidelines](dev-setup.md#code-rules) and [naming conventions](../architecture/conventions.md):** Keep non-technical and non-essential narrative comments reserver for docs, try minimizing unnecessary compatibility shims (another common AI-ism), and above all, respect functional concepts to minimize code duplication.
+- **Follow [coding guidelines](contribution-guidelines.md#code-rules) and [naming conventions](../architecture/conventions.md):** Keep non-technical and non-essential narrative comments reserver for docs, try minimizing unnecessary compatibility shims (another common AI-ism), and above all, respect functional concepts to minimize code duplication.
 - **Keep code submissions focused:** Your contributions should be as targeted and self-contained as possible. Avoid reformatting and modifying files and functions that do not need to be touched. Do not add unnecessary speculative helpers, unnecessary duplication of constants, duplicated logic, and wasteful tests that are not really useful.
 - **Test, test, test!** Before submitting pull reviews for merge, ensure that you have gone over the implementation, that you have unit tests providing proper coverage, and most importantly, that you have tested the code in experimentation yourself. *Of course, if your submission has failing unit tests, do not expect them to be merged. Tests are necessary, but not sufficient.*
 

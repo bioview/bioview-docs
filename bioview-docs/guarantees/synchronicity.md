@@ -17,3 +17,5 @@ The writer uses these fields to place chunks relative to `t0` and preserve gaps.
 ## Check alignment
 
 `bioview.formats.sync_report(run)` reports start and end skew, timestamp jitter and estimated clock drift for a recording opened with `open_bvr`. These measurements describe the recorded clocks. To measure physical timing across instruments, record the same observable edge on both inputs and compare its position. A fixed delay in one instrument can shift the signal even when its timestamps are regular.
+
+![](https://quickbirdstudios.com/wp-content/uploads/2018/06/2bh9cg.jpg)

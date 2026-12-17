@@ -1,6 +1,6 @@
 # TCP messages and framing
 
-Each session uses two TCP connections. By default the client sends commands and receives JSON replies on port 8998. On port 8999 the server sends chunks of display data to the client.
+If you're writing a client, open a control connection for commands and JSON replies (port 8998 by default). Use the server's advertised data port for display chunks (normally 8999). Each socket has its own framing, so read the length field before interpreting the payload.
 
 | Connection | Frame, in transmission order |
 | --- | --- |
@@ -9,7 +9,7 @@ Each session uses two TCP connections. By default the client sends commands and 
 
 ## Commands
 
-Only the enum *name* travels on the wire.
+Send the enum name as text. For example, a client sends `START_STREAMING` by name, so it doesn't need to know the Python enum's numeric value.
 
 | Command | Purpose |
 | --- | --- |
@@ -64,16 +64,9 @@ All of these live in `bioview.constants.network`.
 | `DEVICE_ACTION_POLL_INTERVAL_S` | 0.5 s | Interval between action status requests. Each action advertises its own timeout. |
 | `SESSION_TEARDOWN_TIMEOUT` | 10 s | Stopping a run and leaving the server when a window closes. |
 
-`STREAMING_COMMAND_TIMEOUT` is a backstop for a server that has stopped
-answering, not a budget for a slow device. The server starts every device at once
-and bounds each one itself — 5 s for a start, 15 s for a stop — so it answers
-with an error naming the device long before the wire timeout fires. Those
-per-device limits reflect the lifecycle of the acquisition workers: streaming
-normally resumes threads created during initialization. A failure to respond
-within this interval is treated as an unresponsive device.
+If Start stalls, the server has its own shorter deadline for each device. It starts them concurrently and allows 5 seconds for Start or 15 seconds for Stop. You can therefore get an error naming the unresponsive device before the client's 45-second wait runs out. Normally Start resumes workers that were set up during initialization.
 
-Opening the device is where the time goes, and `INIT_TIMEOUT_USRP` is sized for
-it: USB enumeration, FPGA and CODEC bring-up and clock locking.
+Most of a radio's startup work happens at Initialize. USB enumeration, FPGA and CODEC bring-up, and clock locking account for the longer `INIT_TIMEOUT_USRP`.
 
 ## The handshake
 

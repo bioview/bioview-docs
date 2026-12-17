@@ -1,9 +1,6 @@
 # Naming, units and source identity
 
-Consistent naming makes the relationship between configuration, acquired signals
-and implementation explicit. BioView names identify the quantity or component
-they represent and, where applicable, its unit. This page defines the conventions
-used across configuration keys, source labels, recording fields and code.
+When a setting travels from a study file to a device panel and on into the recording, you should be able to recognize it along the way. Use names that tell you what a value means and give its unit where applicable. For example, `time_budget_s` tells you there's a time limit and that it's in seconds.
 
 ## Configuration keys
 
@@ -51,7 +48,7 @@ including the schema, the labels, the example files in the docs and this site.
 | Microphone label | `Audio`, or `Audio<n>` | `Audio1`… when there is more than one channel. |
 | USRP name | `uhd.find` name, or an alias | Unnamed radios become `<product>_<serial>`. |
 
-Indices in configuration are 0-based; labels shown to people are 1-based.
+When you write the configuration, channel indices start at 0. Labels in the Monitor start at 1. For a single USRP with its first transmitter and receiver enabled, that's a configured pair of `0, 0` and a plot named `Tx1Rx1`.
 
 ## Files
 
@@ -100,12 +97,7 @@ support static checking; they do not validate values at runtime.
 
 ### Exception handling
 
-Use ownership checks, context managers and `finally` to make cleanup explicit.
-Never use `suppress(Exception)` to hide an invalid lifecycle or a programming
-error. Handle the specific failure an operation documents, and report I/O or
-driver failures before applying a fallback. A queue or socket pre-check cannot
-prevent another thread or process from changing its state immediately afterward.
-Narrow handling of those races is appropriate.
+When a driver or I/O call fails, handle the error that call documents and report it before falling back. Use ownership checks, context managers and `finally` so a reviewer can see what gets released. Leave programming errors visible. A queue can change between checking it and using it (another consumer might beat you to it), so handle the specific race at the operation itself.
 
 The [cleanup review](cleanup-review.md) records the decision for every audited
 suppression block, the two remaining race cases, and the processing simplification.

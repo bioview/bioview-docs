@@ -1,6 +1,6 @@
 # Acquisition client
 
-The Monitor and Configurator use `bioview.client.handler.Client` to discover servers and manage a session. Commands travel over the control connection. A separate receiver, `DataStreamer`, reads the display stream, so waiting for samples does not block the interface.
+You use the same window to send commands and watch the plots, but those jobs use two connections. The Monitor and Configurator use `bioview.client.handler.Client` for discovery and control. `DataStreamer` waits for display frames on a separate connection, so waiting for the next chunk doesn't hold up the interface.
 
 --8<-- "includes/diagrams/acquisition-client.html"
 
@@ -14,9 +14,7 @@ A watchdog checks the control socket every few seconds. If the server disappears
 it clears connection state and notifies the window without waiting for the next
 command to fail.
 
-The client keeps the address it actually used to reach the server. The address
-advertised in discovery may belong to another network interface and be
-unreachable from a client using a VPN or a different subnet.
+If you reach the server by VPN, the address it advertises might be for a lab network you can't reach. The client keeps the address that worked.
 
 ### Command tracing
 

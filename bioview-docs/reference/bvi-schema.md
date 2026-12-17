@@ -1,9 +1,6 @@
 # Configuration schema and validation
 
-The BVI Editor constructs its configuration forms from the schema in
-`bioview.datatypes.configuration.schema`. The schema defines the label, input
-type, default value and validation rules for each setting, providing a common
-representation for the Editor and generated configuration reference.
+When you add a setting, the Editor needs to know what control to put on screen, what value to show by default and what it will accept. Put those details in `bioview.datatypes.configuration.schema`. The Editor and the generated configuration reference both read this schema, so the new setting can show up in both.
 
 ## The schema
 
@@ -54,9 +51,7 @@ representation for the Editor and generated configuration reference.
 4. every default passes its own setting's checks, so a range cannot contradict
    the value BioView applies.
 
-Adding a key to a configuration class therefore fails the suite until the key is
-given a kind, default and help text here, which is what makes it appear in the
-editor and in the [generated reference](configuration.md#every-key).
+If you add a key to a configuration class and the schema test fails, check that the new setting also has a kind, default and help text here. Those are what let it appear in the Editor and the reference. [Generated settings reference](configuration.md#every-key)
 
 ## The editor
 
@@ -76,7 +71,7 @@ editor and in the [generated reference](configuration.md#every-key).
 
 ### Validation
 
-Validation happens at three levels, all driven by the schema:
+Here's what happens as you type a value, leave the field and check the whole study. The same schema drives each check.
 
 1. **Keystrokes.** Each text field carries a `SettingValidator` (`QValidator`). Text
    that cannot become a value of the setting's kind is `Invalid` and never appears

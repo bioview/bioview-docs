@@ -1,8 +1,10 @@
 # BVI Editor
 
-![](/assets/editor-showcase.svg)
+![The BVI Editor showing the outline, settings and checks](../assets/editor-showcase.svg)
 
-Use the BVI Editor to prepare a study before connecting the instruments. Each device group has a form with the available settings, their defaults and accepted values. The Editor saves the result as a JSON `.bvi` file.
+If you're setting up a study from scratch, open the BVI Editor and start with the Experiment block. You can add devices and routines before anything is plugged in. The Editor shows the defaults and checks your entries as you go, which is handy when you're working with two radios and can't quite remember which settings take a list.
+
+The result is a plain JSON `.bvi` file. You can open it in the Monitor to run the study or in a text editor if you want to see exactly what's saved.
 
 Start it from **BioView BVI Editor** in your app list, with **Edit Experiment Spec**
 on a `.bvi` file's right-click menu (Windows, if chosen during installation; on
@@ -14,19 +16,9 @@ bioview-editor study.bvi
 
 ## The window
 
-* **Outline** (left): the blocks in the file, each with its kind. Device groups
-  show their lists underneath with how many entries each has: a USRP group's
-  **Radios**, **DPIC loops** and **Custom pairs**; the Experiment's **Routines**.
-  A block with a problem has a warning mark.
-* **Settings** (middle): every setting of what is selected, one card per section,
-  with each field's name, purpose and accepted values displayed together. The choices above the cards show every section
-  (**All**) or just one.
-* **Checks** (right): **Looks good**, or configuration problems to fix before acquisition,
-  such as a misspelled setting, a value of the wrong kind in a manually edited file, a
-  radio with three gains for two channels, or a USRP group with no radios. Click a
-  problem to go to its block. Below that, how many blocks, radios, routines and
-  DPIC loops the file has. **JSON** in the toolbar shows the file as it will be
-  written instead.
+1. **Outline** is on the left. Pick the block you want to edit, or expand one of its lists (such as **Radios**, **DPIC loops**, **Custom pairs** or **Routines**). The list shows how many entries it has, and blocks with problems have a warning mark.
+2. **Settings** fills the middle. The cards show the fields and what they accept. Choose **All** to see every section, or select one section if you already know where the setting lives.
+3. **Checks** is on the right. A radio with three gain values for two channels, for example, will show up here. Click a problem to jump to its block. Below the checks you'll see the number of blocks, radios, routines and DPIC loops. If you want to see what the Editor will actually write, select **JSON** in the toolbar.
 
 ## Building a configuration
 
@@ -43,8 +35,9 @@ bioview-editor study.bvi
 
 ## How settings are shown
 
-* **Set** beside a name means the setting is written in the file. Without it, the
-  setting is not, and the default shown in grey applies.
+Open a new block and you'll see a lot of values already filled in. The grey ones are defaults. **Set** tells you which values the Editor will actually write to the file.
+
+* **Set** beside a name means the Editor writes that value into the file. For an unset field, BioView uses the grey default.
 * The **↻** button beside **Set** removes the setting from the file, so the
   default applies again. Clearing a text box does the same.
 * On/off settings are switches, labelled **On** or **Off**.
@@ -56,7 +49,7 @@ bioview-editor study.bvi
 
 ## What you can type
 
-Each input is validated against the setting's declared type and range:
+As you type, the Editor checks the input against the type and range for that field.
 
 * **Number fields refuse letters.** You cannot type `fast` into a sample rate, or a
   minus sign where only positive values make sense.
@@ -81,7 +74,4 @@ in a text editor before reopening the file.
 
 ## BVI Editor or Configure?
 
-Both interfaces edit `.bvi` configurations. The **BVI Editor** is intended for
-study preparation and exposes every schema-defined setting without requiring
-connected hardware. The Monitor's **Configure** dialog edits the loaded session
-configuration and can apply supported changes to the running devices.
+Use the **BVI Editor** when you want to prepare a study or look through everything a device group supports. If you're already in the Monitor, open **Configure** to edit the study you've loaded and apply the changes the running devices support.

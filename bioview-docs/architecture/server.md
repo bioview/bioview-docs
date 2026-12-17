@@ -1,6 +1,6 @@
 # Acquisition server
 
-`bioview.server.server.Server` runs on the computer attached to the instruments. It accepts control commands on TCP port 8998 and sends display data on port 8999 by default. The server coordinates acquisition and owns the recording file. Each backend opens the hardware for one device group.
+The acquisition computer is where BioView talks to your instruments and writes the `.bvr`. `bioview.server.server.Server` takes commands on TCP port 8998 and sends live display samples on 8999 by default. Connecting from another computer gives you a way to control the run while the file is written on the acquisition computer.
 
 --8<-- "includes/diagrams/acquisition-server.html"
 
@@ -29,9 +29,7 @@ Every reply is addressed to the client that asked. The session a thread is
 currently serving is held in a `threading.local`, which routes replies correctly
 without threading a session argument through every handler.
 
-Because the hardware is shared, **device configuration, device status and
-streaming state are server-wide**. A device operation started by one client is
-visible to the others through `GET_DEVICE_STATUS`.
+If you initialize a device in one Monitor, a second Monitor on the same server can see the result. Device settings, status and acquisition state belong to the server. Each window can still arrange its plots independently. Clients learn about shared changes through `GET_DEVICE_STATUS`.
 
 ## Device backends
 
@@ -49,7 +47,7 @@ The server coordinates Start across the initialized groups and prepares a single
 
 ## Data fan-out
 
-One server thread drains the shared display queue and sends each frame to connected clients. The recording writer drains a separate save queue. See [streaming and recording](streaming.md) for rates and queue policies.
+One thread reads the shared display queue and sends frames to connected clients. A separate writer reads the save queue. That separation lets you use a lower display rate while saving the samples you need for analysis. [Streaming and recording](streaming.md)
 
 ## Initialization and Stop
 

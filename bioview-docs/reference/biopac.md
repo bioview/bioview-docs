@@ -1,12 +1,10 @@
 # BIOPAC backend
 
-`BIOPACBackend` reads enabled analog channels through BIOPAC's Windows Hardware API. Install the vendor API on the acquisition computer and set `mpdev_path` if the server cannot locate `mpdev.dll`. See [BIOPAC setup](../guide/devices/biopac.md) for model and connection settings.
+BioView gets BIOPAC samples through the vendor's Windows Hardware API. If the device is plugged in and the server still can't load `mpdev.dll`, point `mpdev_path` at the DLL on the acquisition computer. Once the driver is available, `BIOPACBackend` can read the analog channels you've turned on. [BIOPAC setup](../guide/devices/biopac.md)
 
 ## Sources
 
-Sources are named `<group>: <label>`. Only *enabled* channels produce sources, and
-mpdev packs one value per enabled channel into the sample buffer, so the number of
-acquired columns is the number of set entries in the mask, not its length.
+A channel mask of `[1, 0, 1, 0]` gives you two samples per scan. mpdev packs the enabled inputs together, so you get the values for inputs 1 and 3 in that order. BioView gives the resulting sources names of the form `<group>: <label>`.
 
 Every acquired sample reaches the display, so the **display rate is the sample
 rate**; `display_downsample_factor` only sets the acquisition chunk size, capped at
@@ -39,8 +37,7 @@ earlier by that much.
 
 ## Acquisition: daemon versus polling
 
-BHAPI offers two ways to get samples, and which one is available decides whether
-a high sample rate is achievable.
+If the trace keeps scrolling slowly at the rate you asked for, check whether BHAPI is buffering a block of samples or making the server ask for each sample individually. One call per block is much easier to keep up with.
 
 **`receiveMPData` — the buffered stream read (preferred).** A daemon thread
 inside the DLL continuously downloads and caches samples from the MP unit;

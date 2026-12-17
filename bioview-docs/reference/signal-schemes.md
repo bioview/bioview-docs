@@ -1,6 +1,6 @@
 # Radio waveforms and demodulation
 
-Set `signal_scheme` on a USRP group to select its transmitted waveform. The receive worker processes each transmit–receive pair using the configured offset frequency. FMCW acquisition also uses the chirp phase as a reference.
+Choose `signal_scheme` based on what you want the USRP to transmit. In a group with multiple transmitters, the receiver uses each configured offset to separate the contributions. With FMCW it also uses the transmitted chirp's phase as a reference when processing the return.
 
 ## `cw` (default)
 
@@ -12,7 +12,7 @@ Each transmitter emits a continuous tone at its offset from the carrier. For eac
 
 ## `fmcw`
 
-A repeating linear frequency chirp.
+Use `fmcw` for a repeating linear frequency sweep. The example below sweeps from 50 to 150 kHz above the carrier in 1 ms, then leaves 1 ms idle before starting again.
 
 ```json
 {
@@ -53,8 +53,7 @@ rejected at connection rather than producing an unsupported measurement.
 
 ## Calibration overlay
 
-Any scheme can carry a gated AM burst envelope for amplitude calibration. It is
-an overlay, not a scheme, so it composes with CW, FMCW and pulsed Doppler alike.
+If you want a reference for amplitude calibration, add a burst of amplitude modulation to a transmitter. You can switch the overlay on while using CW, FMCW or pulsed Doppler. The `calibration` block describes which transmitters carry it and how often the burst repeats.
 
 ```json
 "calibration": {

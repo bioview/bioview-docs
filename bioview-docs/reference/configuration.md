@@ -1,9 +1,6 @@
 # Study configuration (.bvi)
 
-This reference defines the `.bvi` configuration format, including parsing rules,
-parameter inheritance and the complete setting tables. The
-[User Guide](../guide/bvi-files.md) describes how these settings are used when
-preparing a study.
+Use this page when you know which setting you need and want to check its default, range or where it goes in a `.bvi`. If you're putting together your first study, start with a small working file and come back here as you add devices or routines. [Writing a .bvi file](../guide/bvi-files.md) · [Example configurations](../guide/examples.md)
 
 ## Find a setting
 
@@ -12,8 +9,7 @@ preparing a study.
 * [BIOPAC and microphone](#biopac-and-microphone-blocks): instrument settings.
 * [Every key](#every-key): the generated tables, including defaults and ranges.
 
-For a first configuration, start with the [User Guide](../guide/bvi-files.md)
-or a downloadable [example](../guide/examples.md).
+An Experiment block applies to the entire run. A device block applies to one group, and a radio under `hardware` can override some of the group's settings.
 
 ## Source of truth
 
@@ -35,7 +31,7 @@ value or `None` in the schema with the rule in their help text.
 
 `parse_configuration_file` reads a JSON object and calls `datatypes.configuration.validation.problems` before constructing any configuration blocks. Each top-level name identifies a block. Its `type` selects the configuration class from the registry.
 
-An unreadable file, malformed JSON or a failed configuration check raises `ValueError`. Checks include unknown keys and block types, values outside the schema, duplicate Experiment blocks, and inconsistencies such as two enabled BIOPAC channels with three labels. The BVI Editor uses the same checks to identify entries that need correction.
+A mistake can be valid JSON and still make an invalid study. For example, two enabled BIOPAC inputs need two labels. If BioView can't read the file, can't parse it or finds a configuration problem, the parser raises `ValueError`. The Editor's **Checks** uses the same validation for unknown keys and block types, out-of-range values, duplicate Experiment blocks and inconsistent settings.
 
 The Monitor supplies default experiment settings if the file omits the Experiment block. Multiple USRP groups can use different carriers and channel maps. The server admits at most one BIOPAC group.
 
@@ -50,10 +46,7 @@ infers the Monitor role from the suffix.
 
 Use `plot_rows` and `plot_columns` to set the initial grid. For an omitted dimension, the Monitor uses the layout calculated from the requested sources. The grid has at most four rows and three columns. `display_time_s` sets the visible duration in seconds.
 
-Saving requires both `file_name` and `save_dir`; enabling it without them is
-refused and the checkbox reverts. The server resolves `save_dir` on its own disk
-and falls back to its working directory, with a warning in the reply, when the
-folder does not exist.
+Set both `file_name` and `save_dir` before you turn on **Record**, or the Monitor will clear the checkbox again. Remember that `save_dir` is on the computer running the server. If that folder is missing, the server issues a warning and uses its working directory.
 
 `save_label` and `record_duration_s` are read by the server but set by the Monitor
 when a routine starts; they are not written manually.
@@ -117,10 +110,7 @@ receives it yet.
 }
 ```
 
-`ChestRadar` uses its per-radio gain of 20 dB; `WristRadar` uses the group's
-10 dB setting. A scalar gain applies to every enabled Tx channel on that radio.
-A list supplies one value per channel and must match the channel count.
-Other omitted radio settings receive their family defaults.
+In this example, `ChestRadar` uses its own 20 dB gain and `WristRadar` inherits the group's 10 dB. Use one number if every enabled Tx channel on a radio should have the same gain. If you use a list, give each channel a value. A setting omitted at both levels comes from the radio family's defaults.
 
 ### What is streamed and what is recorded
 
@@ -150,11 +140,7 @@ and the group's `_HARDWARE_MIRRORED_PARAMS` are copied into every entry when a
 setting changes in the UI, so both stay in step. Unlike the USRP, `hardware` keys
 here are labels of your choosing, not names discovery reports.
 
-BIOPAC `channels` is an enable mask, one entry per analog input; a microphone's
-`channels` is a count. `display_downsample_factor` on a BIOPAC sets the
-acquisition chunk size, capped at 100 ms of data, because every acquired sample
-reaches the display. One server runs one BIOPAC group; a second is refused at
-connect.
+For BIOPAC, `channels` is a list that says which analog inputs to turn on. For a microphone, it's the number of audio channels to open. A BIOPAC sends every acquired sample to the display, so its `display_downsample_factor` controls acquisition chunk size (up to 100 ms of samples). If you configure a second BIOPAC group on the same server, it will be refused at connect.
 
 ## Every key
 
