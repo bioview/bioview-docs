@@ -1,6 +1,4 @@
-# Recording from another computer
-
-![BioView Server showing connection settings and activity](../assets/server-showcase.svg)
+# Remote Recordings
 
 If the instruments are attached to a lab computer and you want to run the study from your laptop, open **BioView Server** in the lab and the **Monitor** on your laptop. The Server handles the instruments and saves the recording. The Monitor gives you the controls and plots and plays any instructions you've configured for the participant.
 

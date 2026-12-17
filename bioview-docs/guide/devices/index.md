@@ -1,6 +1,6 @@
 # Supported Devices
 
-BioView can record radio, physiology and audio signals in the same experiment. Connect each instrument to the computer running the [acquisition server](../../architecture/server.md), then open the [Configurator](../../apps/configurator.md) to check what the server can see. This is also where you'll find the names to use for radios and audio inputs in your study. If a device is missing, check **Acquisition backends** in the Configurator and see the [driver requirements](../../installation.md#driver-requirements).
+BioView can record a bunch of different data in the same experiment. Connect each instrument to the computer running the [acquisition server](../../architecture/server.md), then open the [Configurator](../../apps/configurator.md) to check what the server can see (as well as the names to use for devices in your study). If a device is missing, check **Acquisition backends** in the Configurator and see the [driver requirements](../../installation.md#driver-requirements). Listed below are the currently supported devices -
 
 <div class="grid cards" markdown>
 
@@ -24,4 +24,4 @@ BioView can record radio, physiology and audio signals in the same experiment. C
 
 </div>
 
-Once your instruments are connected, give each device group a block in your `.bvi` file. You can start with one device and add others as you go. [Designing an Experiment](../bvi-files.md)
+Once your instruments are connected, consider [designing an experiment](../bvi-files.md) :)

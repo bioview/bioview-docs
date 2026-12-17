@@ -2,17 +2,7 @@
 
 ![The BVI Editor showing the outline, settings and checks](../assets/editor-showcase.svg)
 
-If you're setting up a study from scratch, open the BVI Editor and start with the Experiment block. You can add devices and routines before anything is plugged in. The Editor shows the defaults and checks your entries as you go, which is handy when you're working with two radios and can't quite remember which settings take a list.
-
-The result is a plain JSON `.bvi` file. You can open it in the Monitor to run the study or in a text editor if you want to see exactly what's saved.
-
-Start it from **BioView BVI Editor** in your app list, with **Edit Experiment Spec**
-on a `.bvi` file's right-click menu (Windows, if chosen during installation; on
-Windows 11 it is under **Show more options**), or from a terminal:
-
-```bash
-bioview-editor study.bvi
-```
+If you're setting up a study from scratch, open the BVI Editor and start with the Experiment block. You can add devices as blocks and even set up timed routines for repeated experiments. The Editor UI populates with input boxes for editable settings (each of which depends on the device type) and every value input is validated as specified, *which can be rather handy when you're working with two different devices and can't quite remember which settings take a list and which take a string.*
 
 ## The window
 
@@ -22,16 +12,11 @@ bioview-editor study.bvi
 
 ## Building a configuration
 
-1. **New** starts a file with an Experiment block.
-2. **Add block** adds a USRP group, a BIOPAC unit or a microphone. A new USRP
-   group asks for the name of its first radio immediately.
-3. Select a list in the outline (Radios, Routines, …) and press **Add item**
-   (it reads **Add radio**, **Add routine** and so on) to add a radio, routine,
-   DPIC loop or custom pair.
-4. Fill in the settings. **Rename** (F2) renames a block or a radio; **Remove**
-   deletes the selected block or entry.
-5. **Save** writes the file. The previous version is kept beside it as
-   `study.bvi.bak`.
+1. **New** creates a file with an Experiment block by default.
+2. **Add block** lets you add device-specific blocks (such as USRPs, BIOPAC, etc), each of which may come with their defaults.
+3. Select a list in the outline (Radios, Routines, …) and press **Add item** (it reads **Add radio**, **Add routine** and so on) to add a radio, routine, DPIC loop or custom pair.
+4. Fill in the settings as you please. You can press **Rename** (or F2) to rename a block and you can press **Remove** to delete selected blocks or entries.
+5. Finally, when you are done, click on **Save** to export it as a file. Previous versions are stored in the same directory as a `.bvi.bak` file.
 
 ## How settings are shown
 
@@ -51,27 +36,14 @@ Open a new block and you'll see a lot of values already filled in. The grey ones
 
 As you type, the Editor checks the input against the type and range for that field.
 
-* **Number fields refuse letters.** You cannot type `fast` into a sample rate, or a
-  minus sign where only positive values make sense.
-* **Values outside the allowed range are outlined in red** as you type, with the
-  reason shown at the bottom of the window ("Tx level should be between 0 and 1").
-  They are not saved until they are corrected. Each setting's description ends with
-  its allowed range.
-* **Choices are drop-down lists**, so only valid options can be picked.
-* **A file edited manually** may still contain a wrong value. The field shows it
-  outlined in red, and **Checks** names it.
+* **Data type validation.** For example, you cannot type `fast` into a sample rate field, or a minus sign where only positive values make sense.
+* **Data value validation.** Values outside allowed ranges (which may correspond to hardware limitations) are outlined in red as you type, along with the reason shown at the bottom of the window. Values in red are not saved until they are corrected so make sure everything is correct before you save.
+* **Drop-down lists are commonly used** so that only valid options can be picked.
+* Manually edited files may still contain a wrong value. These will show up in the UI outlined in red, and the section on **Checks** shows all of this.
 
 ## Settings the editor does not know
 
-If a file holds keys BioView does not read (a typo, or a key from an older
-version), the editor keeps them as written and lists them under **Settings BioView
-does not recognize**, each with a button to remove it. They are also listed under
+If a file holds keys BioView does not recognize (a typo, or a key from an older version), the editor keeps them as written and lists them under **Settings BioView does not recognize**, each with a button to remove it. They are also listed under
 **Checks**.
 
-A file with invalid JSON syntax, such as a missing comma or bracket, cannot be
-represented as a form. The Editor reports the affected line. Correct the syntax
-in a text editor before reopening the file.
-
-## BVI Editor or Configure?
-
-Use the **BVI Editor** when you want to prepare a study or look through everything a device group supports. If you're already in the Monitor, open **Configure** to edit the study you've loaded and apply the changes the running devices support.
+A file with invalid JSON syntax, such as a missing comma or bracket, cannot be represented as a form. These need to be corrected in a text editor and then reopened in BVI editor.

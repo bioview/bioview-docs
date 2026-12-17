@@ -167,7 +167,7 @@ nav:
       - BVI Editor: apps/bvi-editor.md
       - Configurator: apps/configurator.md
       - Viewer: apps/viewer.md
-      - Recording from Another Computer: apps/remote.md
+      - Remote Recordings: apps/remote.md
     - Supported Devices:
       - guide/devices/index.md
       - Ettus USRP: guide/devices/usrp.md

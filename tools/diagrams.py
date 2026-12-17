@@ -390,28 +390,61 @@ figure(
     "Use the Configurator to find and name devices before preparing the study.",
 )
 
+remote_monitor = (
+    rect(8, 8, 208, 288, "bv-svg-soft")
+    + text(112, 37, "Your computer", "bv-svg-heading", "middle")
+    + rect(32, 110, 160, 110, "", 6)
+    + text(112, 134, "BioView Monitor", "bv-svg-small", "middle")
+    + rect(45, 146, 134, 57, "bv-svg-display", 4)
+    + line(56, 192, 168, 192)
+    + '<polyline class="bv-display" points="56,181 68,180 75,175 82,181 '
+    '91,181 101,161 109,186 119,181 132,179 140,174 148,183 168,180"/>'
+    + line(23, 222, 201, 222, "bv-control")
+)
+remote_server = (
+    rect(464, 8, 208, 288, "bv-svg-soft")
+    + text(568, 37, "Acquisition computer", "bv-svg-heading", "middle")
+    + rect(543, 60, 50, 24, "", 4)
+    + line(550, 60, 550, 52, "bv-control")
+    + line(586, 60, 586, 52, "bv-control")
+    + '<polyline class="bv-control" points="550,73 559,73 564,66 569,78 575,71 586,71"/>'
+    + text(568, 104, "Attached instruments", "bv-svg-small", "middle")
+    + arrow(568, 112, 568, 135, "bv-control")
+    + rect(490, 140, 156, 75, "", 6)
+    + text(568, 170, "BioView Server", "bv-svg-small", "middle")
+    + line(506, 181, 630, 181)
+    + '<circle cx="511" cy="195" r="3" fill="var(--bv-control)"/>'
+    + line(605, 196, 614, 196, "bv-control")
+    + line(620, 196, 629, 196, "bv-control")
+    + arrow(568, 215, 568, 242, "bv-save")
+    + rect(490, 247, 156, 36, "bv-svg-save", 5)
+    + '<polyline class="bv-save" points="511,255 521,255 526,260 526,275 '
+    '511,275 511,255 521,255 521,260 526,260"/>'
+    + text(537, 270, "Recording (.bvr)", "bv-svg-small")
+)
+remote_network = (
+    text(341, 142, "Commands and replies", "bv-svg-heading", "middle")
+    + arrow(193, 153, 489, 153, "bv-control")
+    + '<polyline class="bv-control" points="200,149 193,153 200,157"/>'
+    + text(341, 172, "TCP 8998", "bv-svg-small", "middle")
+    + text(341, 195, "Live plot samples", "bv-svg-heading", "middle")
+    + arrow(489, 206, 193, 206, "bv-display")
+    + text(341, 225, "TCP 8999", "bv-svg-small", "middle")
+)
 figure(
     "remote",
-    "Two computers, two connections",
-    '<div class="bv-columns"><div>'
-    + boundary("Your computer")
-    + node(
-        "Monitor",
-        body="Load study.bvi, control the session, and view live samples.",
-        tone="bv-control",
-    )
-    + "</div><div>"
-    + boundary("Acquisition computer")
-    + node(
-        "Server + attached devices",
-        body="Acquire samples and save session.bvr on this computer.",
-    )
-    + '</div></div><div class="bv-connections">'
-    '<div class="bv-control">Monitor → server: commands · TCP 8998<br>Server → Monitor: replies and status · TCP 8998</div>'
-    '<div class="bv-display">Server → Monitor: display samples · TCP 8999</div>'
-    '<div class="bv-save">Save stream → .bvr: stays on the acquisition computer</div></div>',
-    "The network carries the display stream, including sources not selected for plotting. "
-    "Saving uses a separate stream on the acquisition computer.",
+    "What travels between the two computers",
+    svg(
+        680,
+        304,
+        "The Monitor on your computer sends commands to the acquisition server and "
+        "receives replies on TCP 8998. The server sends live plot samples on TCP 8999. "
+        "The instruments are connected to the acquisition computer, where the server "
+        "writes the recording to a .bvr file.",
+        remote_monitor + remote_server + remote_network,
+    ),
+    "The diagram shows the default ports. Look for the .bvr file on the acquisition "
+    "computer when the run ends.",
 )
 
 timeline = text(

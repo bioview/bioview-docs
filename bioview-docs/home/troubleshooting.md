@@ -31,7 +31,7 @@ If you can enter the address and still get no reply, check these in order.
 2. Check that its connection settings admit your computer.
 3. Check that the firewall allows the selected control and data ports.
 
-See [recording from another computer](../apps/remote.md).
+See [Remote Recordings](../apps/remote.md).
 
 ### The recording is not in the folder I chose
 
