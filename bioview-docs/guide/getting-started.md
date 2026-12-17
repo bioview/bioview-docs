@@ -14,9 +14,9 @@ A study design usually includes specifying a few key components -
 
 1. **Devices to be used.** This also includes things such as how the devices are to be configured (which may be a device-specific implementation detail).
 2. **Data Specification.** This includes things such as places to save data, granularity of data saving, and whether data even needs to be saved.
-3. **(Optional) Fixed-Time Modes.** Studies can be created to have a fixed run-time *(or you can just wing it if you so desire)* for repeatable runs. This is particularly useful when coupled with an [instruction set](/guide/bvi-files).
+3. **(Optional) Fixed-Time Modes.** Studies can be created to have a fixed run-time *(or you can just wing it if you so desire)* for repeatable runs. This is particularly useful when coupled with an instruction set.
 
-All the above *(and more)* is specified in a ```.bvi``` file. We strongly recommend using the [graphical BVI editor](/apps/bvi-editor) to create and edit these files as it includes parameter type and data validation by default. However, since this is essentially a JSON file under the hood, feel free to edit it in a text editor of your choice.
+See [Designing an Experiment](bvi-files.md) to put these choices into a `.bvi` file. We recommend the [BVI Editor](../apps/bvi-editor.md) because it checks your settings as you go. The file is JSON, so you can also edit it in a text editor.
 
 ## Data Acquisition
 

@@ -8,9 +8,17 @@ File software and installer issues in the [BioView issue tracker](https://github
 
 ## Reporting Bugs
 
-Reproduce the problem with the smallest configuration that still triggers it.
-Note the time it occurred so you can find the relevant run.
+While using BioView, if you face an error, more often that not, it will show up as a properly formatted alert in the UI itself with more details. However, if you get badly formatted errors or unexpected behavior or just silent log errors, have a look at the built-in **Bug Reporter** application. Use it to export the most recent log of a run with errors while making your request.
 
+[![BioView Bug Reporter with a sample Server log selected and the Copy log and Open file buttons visible](../assets/bug-reporter-showcase.svg)](../assets/bug-reporter-showcase.svg)
+
+Use **Copy log** to copy the full text or **Open file** to open the original in your system's default app. [Collecting logs for a bug report](../contributing/reporting.md#collect-logs-with-bioview-bug-reporter)
+
+!!! tip "Change where logs are stored"
+    Open **Settings…** to choose a log folder and set how many runs to keep per app. The settings apply to new runs. Use **Browse logs…** to open a file from the old folder.
+
+    ![Bug Reporter log settings showing the log folder and the default retention of 30 logs per app](../assets/bug-reporter-log-settings.png)
+    
 ### Collect logs with BioView Bug Reporter
 
 1. Open **BioView Bug Reporter** from your application launcher. From a source

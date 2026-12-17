@@ -159,7 +159,7 @@ nav:
     - Installation: installation.md
     - User Guide:
       - Getting Started: guide/getting-started.md
-      - Writing a .bvi File: guide/bvi-files.md
+      - Designing an Experiment: guide/bvi-files.md
       - Example Configurations: guide/examples.md
       - Troubleshooting: home/troubleshooting.md
     - Apps:
@@ -169,6 +169,7 @@ nav:
       - Viewer: apps/viewer.md
       - Recording from Another Computer: apps/remote.md
     - Supported Devices:
+      - guide/devices/index.md
       - Ettus USRP: guide/devices/usrp.md
       - BIOPAC MP: guide/devices/biopac.md
       - Microphone: guide/devices/microphone.md

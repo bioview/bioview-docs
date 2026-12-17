@@ -1,6 +1,6 @@
 # Study configuration (.bvi)
 
-Use this page when you know which setting you need and want to check its default, range or where it goes in a `.bvi`. If you're putting together your first study, start with a small working file and come back here as you add devices or routines. [Writing a .bvi file](../guide/bvi-files.md) · [Example configurations](../guide/examples.md)
+Use this page when you know which setting you need and want to check its default, range or where it goes in a `.bvi`. If you're putting together your first study, start with a small working file and come back here as you add devices or routines. [Designing an Experiment](../guide/bvi-files.md) · [Example configurations](../guide/examples.md)
 
 ## Find a setting
 

@@ -1,6 +1,6 @@
 # Troubleshooting
 
-If a device won't connect, a plot looks wrong or you can't find a recording, start with the message BioView gave you. Open **Bug Reporter** and select the run from around the time it happened. For device and recording errors, look at the **Server** log on the computer with the instruments. If the server never came up, try **Server console**. [Collect logs with BioView Bug Reporter](../contributing/reporting.md#collect-logs-with-bioview-bug-reporter)
+Here are some common errors you may face while using BioView
 
 ## Networking issues
 

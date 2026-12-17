@@ -2,13 +2,9 @@
 
 BioView is a research tool focused at biomedical researchers for accurate data acquisition aimed at being GUI-first and provide high throughput with a low overhead. BioView is designed to be [easily extensible](architecture/adding-a-backend.md) while providing guarantees on [data integrity](guarantees/integrity.md), [synchronicity](guarantees/synchronicity.md), and [safety](guarantees/safety.md).
 
-Currently, BioView works with the following hardware acquisition systems *(additional systems will be implemented as need arises or you may submit your own implementations by [raising a pull request](contributing/contribution-guidelines.md))* -
+You can record from Ettus USRP radios, BIOPAC MP units and microphones in the same study. See [Supported Devices](guide/devices/index.md) for setup and driver requirements. You can also [add a device backend](architecture/adding-a-backend.md) for your own hardware.
 
-- Ettus Universal Software Radio Peripheral (USRP) devices
-- BIOPAC MP Series of Devices
-- Microphones/Speakers using OS-specific APIs
-
-Now that you're here, you might want to check out on [how to install BioView](installation.md) for your research or maybe [how to run your first experiment](guide/getting-started.md#your-first-recording)! Whatever it is that you are looking for, we hope you find it here... and if not, please [let us know](contributing/reporting.md) so that we may improve these docs.
+Now that you're here, you might want to check out on [how to install BioView](installation.md) for your research or maybe [how to run your first experiment](guide/getting-started.md#data-acquisition)! Whatever it is that you are looking for, we hope you find it here... and if not, please [let us know](contributing/reporting.md) so that we may improve these docs.
 
 ### Legal Stuff 
 
