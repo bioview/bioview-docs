@@ -58,6 +58,8 @@ from the BioView source folder. Put the delay it reports in `latency_s`.
 
 ## Device codes
 
+BioView has been tested on an MP36. The MP150 and MP160 settings have yet to be verified on hardware. BioView logs a warning when you connect either model.
+
 If an MP150 or MP160 does not connect, set `device_code` and `connection_type`
 from the `MPTYPE` and `MPCOMTYPE` values in BIOPAC's `mpdev.h`, and please
 [report](../contributing/reporting.md) the values that worked.

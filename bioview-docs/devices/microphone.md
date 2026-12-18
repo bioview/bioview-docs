@@ -34,4 +34,4 @@ Routines can play audio or show text to the participant while the microphone rec
 
 ## Silence warning
 
-If the Monitor warns about silence, check the selected input, mute control and gain. It warns after five seconds of digital zeros, so the warning can also appear if the input really is quiet. Try making a sound near the microphone and check that the trace moves - if not, you might need to fix your mic.
+If the Monitor warns about silence, check the selected input, mute control and gain. Try making a sound near the microphone and check that the trace moves.

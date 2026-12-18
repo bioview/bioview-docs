@@ -301,34 +301,31 @@ figure(
     "BIOPAC and microphones have different display behavior. Display decimation does not change the saved rate.",
 )
 
+launch_routing = (
+    block(12, 102, 142, "Open BioView", "File, app or terminal")
+    + arrow(154, 132, 205, 132, "bv-control")
+    + block(207, 102, 177, "Launcher", "Resolve the app role")
+    + line(384, 132, 415, 132, "bv-control")
+    + line(415, 43, 415, 222, "bv-control")
+    + arrow(415, 43, 449, 43, "bv-control")
+    + arrow(415, 132, 449, 132, "bv-display")
+    + arrow(415, 222, 449, 222, "bv-save")
+    + block(451, 12, 216, "Monitor or Configurator", "Find or start a local server")
+    + block(451, 102, 216, "Open without a server", "Viewer, Editor, Bug Reporter", "bv-svg-display")
+    + block(451, 192, 216, "Server or Server app", "Run or manage the server", "bv-svg-save")
+)
 figure(
-    "launching",
-    "Server discovery and lifetime",
-    steps(
-        [
-            (
-                "Probe the local control port",
-                "ensure_server",
-                "Use the BioView discovery handshake.",
-            ),
-            (
-                "Reuse a server or start one",
-                "--local · --exit-when-idle",
-                "Reuse a compatible server, or start a detached server and repeat discovery.",
-            ),
-            (
-                "Hold a window claim",
-                "heartbeat token",
-                "Renew the claim while the window is open, including during its configuration dialog.",
-            ),
-            (
-                "Release the claim when closing",
-                "release_server",
-                "Shut down a server this window spawned only when no other claims or clients remain.",
-            ),
-        ]
+    "launch-routing",
+    "How BioView chooses what to open",
+    svg(
+        679, 265,
+        "The launcher resolves the app role from the command or file. Monitor and "
+        "Configurator need a local server. Viewer, Editor and Bug Reporter open "
+        "without one. Server roles run or manage the server.",
+        launch_routing,
     ),
-    "An idle server exits only after both connected clients and live window claims are gone.",
+    "Without an explicit role, opening a .bvi selects the Monitor, opening a .bvr "
+    "selects the Viewer, and opening BioView without a file selects the Monitor.",
 )
 
 figure(

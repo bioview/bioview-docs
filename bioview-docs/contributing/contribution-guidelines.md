@@ -67,7 +67,7 @@ tools/                 # analyze.py, release.py, edge_lag.py, schema_docs.py
 installer/             # installers for all three platforms, driven by build.toml
 ```
 
-[Architecture](../architecture/index.md) explains how these fit together, and
+[Components and extensibility](../architecture/components.md) explains how these fit together, and
 [Conventions and naming](../architecture/conventions.md) the naming rules.
 
 ## Code rules

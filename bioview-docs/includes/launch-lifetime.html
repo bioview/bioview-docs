@@ -1,0 +1,78 @@
+<figure class="bv-figure launch-lifetime" aria-label="Local server lifetime">
+  <div class="bv-figure-title">Follow an app and its local server</div>
+  <div class="launch-player" hidden>
+    <div class="launch-controls">
+      <label>Scenario
+        <select data-scenario>
+          <option value="start">Open the first window</option>
+          <option value="reuse">Open a second window</option>
+          <option value="close">Close the last window</option>
+          <option value="crash">A window crashes</option>
+        </select>
+      </label>
+      <button type="button" data-play>Play</button>
+      <button type="button" data-previous aria-label="Previous step">←</button>
+      <button type="button" data-next aria-label="Next step">→</button>
+      <span data-position></span>
+    </div>
+    <div class="launch-stage" data-direction="out">
+      <div class="launch-endpoint">
+        <svg viewBox="0 0 56 44" aria-hidden="true">
+          <rect x="4" y="3" width="48" height="31" rx="4"/>
+          <path d="M17 41h22m-11-7v7M11 25h8l4-7 5 8 4-5h12"/>
+        </svg>
+        <strong>App window</strong>
+        <span data-app></span>
+      </div>
+      <div class="launch-connection" aria-hidden="true">
+        <span data-message></span>
+        <div class="launch-wire"><span></span></div>
+      </div>
+      <div class="launch-endpoint">
+        <svg viewBox="0 0 56 44" aria-hidden="true">
+          <rect x="4" y="3" width="48" height="16" rx="4"/>
+          <rect x="4" y="25" width="48" height="16" rx="4"/>
+          <path d="M12 11h3m-3 22h3m20-22h9m-9 22h9"/>
+        </svg>
+        <strong>Local server</strong>
+        <span data-server></span>
+      </div>
+    </div>
+    <p class="launch-detail" data-detail aria-live="polite"></p>
+  </div>
+  <div class="launch-sequences">
+    <details open data-sequence="start">
+      <summary>Open the first window</summary>
+      <ol>
+        <li data-app="Opening" data-server="No reply" data-direction="out"><strong>Discover</strong> The launcher probes the control port for a BioView server.</li>
+        <li data-app="Waiting for a reply" data-server="Starting" data-direction="out"><strong>Start a server</strong> With no reply, the launcher starts a headless child and probes again.</li>
+        <li data-app="Window opens" data-server="One claim" data-direction="in"><strong>Confirm the claim</strong> The server records the window token and replies. The window can now open, even if it still needs you to pick a study.</li>
+      </ol>
+    </details>
+    <details data-sequence="reuse">
+      <summary>Open a second window</summary>
+      <ol>
+        <li data-app="Second window opening" data-server="One claim" data-direction="out"><strong>Discover</strong> The second launcher probes with its own window token.</li>
+        <li data-app="Shares the same server" data-server="Two claims" data-direction="in"><strong>Reuse</strong> The server replies and keeps both claims. The second launcher skips spawning a child.</li>
+        <li data-app="First window closes" data-server="One claim remains" data-direction="out"><strong>Release one claim</strong> Even if the first window started the server, the second window still needs it.</li>
+      </ol>
+    </details>
+    <details data-sequence="close">
+      <summary>Close the last window</summary>
+      <ol>
+        <li data-app="Closing" data-server="Releasing the claim" data-direction="out"><strong>Release</strong> The launcher stops the heartbeat and sends a final discovery request that removes its token.</li>
+        <li data-app="Checks who is still using it" data-server="No claims or clients" data-direction="in"><strong>Return the counts</strong> The reply contains the remaining claims and client connections.</li>
+        <li data-app="Closed" data-server="Stops or exits when idle" data-direction="none"><strong>Retire the server</strong> The spawning launcher can stop its child now. Otherwise, a server started with idle exit enabled stops after its idle timeout.</li>
+      </ol>
+    </details>
+    <details data-sequence="crash">
+      <summary>A window crashes</summary>
+      <ol>
+        <li data-app="Open" data-server="Claim renewed" data-direction="out"><strong>Heartbeat</strong> The launcher normally renews the claim every five seconds.</li>
+        <li data-app="Process gone" data-server="Claim ages out" data-direction="none"><strong>Expire the claim</strong> Without a heartbeat or a clean release, the claim expires after three heartbeat intervals.</li>
+        <li data-app="Closed" data-server="Idle if nobody remains" data-direction="none"><strong>Check for other users</strong> An auto-started server starts its 20-second idle timer once it has no claims or connected clients.</li>
+      </ol>
+    </details>
+  </div>
+  <figcaption>Arrows show launcher and server exchanges. Playback timing is illustrative.</figcaption>
+</figure>

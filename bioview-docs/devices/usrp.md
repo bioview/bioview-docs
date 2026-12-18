@@ -22,6 +22,10 @@ If your Ethernet radio doesn't show up, check the address of the network adapter
 5. On Linux, raise the network buffers once per boot:
    `sudo sysctl -w net.core.rmem_max=33554432 net.core.wmem_max=33554432`.
 
+## Firmware and FPGA images
+
+If UHD reports a version mismatch on an N2xx or X3xx, run the commands shown in the error. From an Ettus installation matching BioView's UHD version, download the images with `uhd_images_downloader -t usrp2` or `-t x3xx`, then use the provided `uhd_image_loader` command and power-cycle the radio. For an N3xx, follow Ettus' update instructions for the device.
+
 ## Usage Example
 
 ```json
@@ -55,7 +59,7 @@ This makes four radar sources, `Tx1Rx1`, `Tx2Rx1`, `Tx1Rx2` and `Tx2Rx2`, plus `
 | `display_downsample_factor` | Plots thin the recorded rate by this again. Does not affect the file. | 10 (1 kHz) |
 | `components` | What each pair plots: `["amplitude"]` or `["amplitude", "phase"]`. | amplitude |
 | `clock`, `pps` | `"internal"`, `"external"` or `"gpsdo"` reference. | internal |
-| `channel_map` | Which pairs are measured. See [Channel addressing and MIMO](../../reference/usrp.md#channel-addressing-and-mimo). | every Tx with every Rx |
+| `channel_map` | Which pairs are measured. See [Channel addressing and MIMO](../reference/usrp.md#channel-addressing-and-mimo). | every Tx with every Rx |
 
 ### Per-radio settings (under `hardware`)
 
@@ -72,9 +76,9 @@ A single number instead of a list applies to every channel.
 | `tx_phase` | Static phase, degrees. | 0 |
 | `rx_antenna`, `tx_antenna` | Ports. | `RX2`, `TX/RX` |
 
-The [BVI Editor](../../apps/bvi-editor.md) shows every other setting (filters,
+The [BVI Editor](../apps/bvi-editor.md) shows every other setting (filters,
 calibration pulses, DPIC tuning) with explanations. The full list is in the
-[configuration reference](../../reference/configuration.md#usrp-block).
+[configuration reference](../reference/configuration.md#usrp-block).
 
 ### Gain and frequency limits
 
@@ -91,4 +95,4 @@ N2xx, X3xx and N3xx radios cannot reach every sample rate exactly (3 MS/s
 becomes 3.0303 MS/s on an N210). BioView uses the rate the radio reached and says
 so when the group connects.
 
-For MIMO, simply list more than one USRP under `hardware`. Their channels are numbered together in the order listed: for example, with two B210s using both channels, the first radio has Tx1–Tx2 and the second Tx3–Tx4. See the [4×4 MIMO example](../examples.md#44-mimo-with-two-b210s). Practically, for measurements across two radios, use a common 10 MHz reference to limit relative frequency drift. A shared pulse per second (PPS) provides an edge for aligning their device time counters. Set `clock` and `pps` to match the references physically connected to the radios.
+For MIMO, simply list more than one USRP under `hardware`. Their channels are numbered together in the order listed: for example, with two B210s using both channels, the first radio has Tx1–Tx2 and the second Tx3–Tx4. See the [4×4 MIMO example](../guide/examples.md#44-mimo-with-two-b210s). Practically, for measurements across two radios, use a common 10 MHz reference to limit relative frequency drift. A shared pulse per second (PPS) provides an edge for aligning their device time counters. Set `clock` and `pps` to match the references physically connected to the radios.

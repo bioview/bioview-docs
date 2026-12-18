@@ -76,7 +76,7 @@ Python bindings are installed in the same environment as BioView. See
 
 An N2xx or X3xx stores images in flash that must match the UHD version BioView
 uses. Follow the device-specific commands named in the error. See
-[FPGA images](../reference/usrp.md#fpga-images).
+[firmware and FPGA images](../devices/usrp.md#firmware-and-fpga-images).
 
 ## Performance issues
 

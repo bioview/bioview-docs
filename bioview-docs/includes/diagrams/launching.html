@@ -1,5 +1,0 @@
-<figure class="bv-figure" aria-label="Server discovery and lifetime">
-<div class="bv-figure-title">Server discovery and lifetime</div>
-<div class="bv-diagram"><ol class="bv-steps"><li><div class="bv-node "><strong>Probe the local control port</strong><code>ensure_server</code><p>Use the BioView discovery handshake.</p></div></li><li><div class="bv-node "><strong>Reuse a server or start one</strong><code>--local · --exit-when-idle</code><p>Reuse a compatible server, or start a detached server and repeat discovery.</p></div></li><li><div class="bv-node "><strong>Hold a window claim</strong><code>heartbeat token</code><p>Renew the claim while the window is open, including during its configuration dialog.</p></div></li><li><div class="bv-node "><strong>Release the claim when closing</strong><code>release_server</code><p>Shut down a server this window spawned only when no other claims or clients remain.</p></div></li></ol></div>
-<figcaption>An idle server exits only after both connected clients and live window claims are gone.</figcaption>
-</figure>

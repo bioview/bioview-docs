@@ -94,6 +94,7 @@ extra_css:
 extra_javascript:
   - javascripts/diagrams.js
   - javascripts/acquisition-flow.js
+  - javascripts/launch-lifetime.js
 
 extra:
   # Version of the BioView source described by these pages.
@@ -175,8 +176,7 @@ nav:
       - Microphone: devices/microphone.md
     - License: home/license.md
   - Architecture:
-    - architecture/index.md
-    - Components and Extensibility: architecture/components/index.md
+    - Components and Extensibility: architecture/components.md
     - Application Launch and Lifetime: architecture/launching.md
     - Acquisition Server: architecture/server.md
     - Acquisition Client: architecture/client.md

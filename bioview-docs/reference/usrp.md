@@ -1,29 +1,14 @@
 # USRP backend
 
-If you put two Ettus radios in a group, the Monitor can show their transmit and receive pairs together. `USRPBackend` uses UHD's Python bindings to configure B2xx, N2xx, X3xx and N3xx radios and decides how their physical ports map to rows in a recording. If you're still wiring up the radio, start with the device guide. [USRP setup](../devices/usrp.md)
+`USRPBackend` uses UHD's Python bindings to discover radios, initialize each group, and map physical Tx and Rx channels to recorded sources. See [USRP setup](../devices/usrp.md) for supported hardware and installation.
 
-## Prerequisites
+## Backend availability
 
-* UHD with Python bindings (`import uhd` must work in the server's interpreter).
-* FPGA images for the device. The frozen bundle ships the B2xx images and points
-  `UHD_IMAGES_DIR` at itself; a B2xx loads them at every power-up. N2xx and X3xx
-  radios keep theirs in flash, and N3xx radios run their own Linux, so those
-  must already match the bundled UHD (see [FPGA images](#fpga-images)).
-* For a networked radio, a host set up for it (see
-  [Networked radios](#networked-radios)).
-
-If `import uhd` fails, the USRP backend is recorded in `UNAVAILABLE_BACKENDS`
-with the reason and reported to the Configurator — it does not silently vanish
-from the device list.
-
-BioView requires NumPy 2 and is built and tested against UHD 4.11; use that
-version's Python bindings.
+BioView is built and tested against UHD 4.11 and NumPy 2. If `import uhd` fails in the server interpreter, the registry records the failure in `UNAVAILABLE_BACKENDS` and reports it to the Configurator.
 
 ## Device names
 
-You can give a radio a name that makes sense in your study, such as `ChestRadar`. BioView looks it up by serial number on the acquisition computer. The alias is stored there, and UHD can still see the name in the radio's EEPROM.
-
-Two caches back this:
+The backend resolves configured device names through two caches.
 
 | Cache | Maps | Used for |
 | --- | --- | --- |
@@ -57,24 +42,11 @@ It is serialized behind a lock, which also makes the discovery cache's
 read/refresh atomic so a second caller waits for the first result instead of
 re-running discovery against a half-cleared cache.
 
-## Networked radios
+## Discovery and initialization
 
-N2xx, X3xx and N3xx radios are found by UHD's UDP broadcast on each of the host's
-networks, so the host needs an address on the radio's subnet; the User Guide's
-[networked radios](../devices/usrp.md#networked-radios) lists the factory
-addresses and host settings. UHD sizes frames to the path MTU when a radio opens,
-so jumbo frames need no BioView setting. When discovery finds no radio at all, the
-device status repeats those points.
+UHD discovers networked radios through UDP broadcast. It sizes transport frames to the link MTU when the device opens. See [networked radio setup](../devices/usrp.md#networked-radios) for the host settings.
 
-## FPGA images
-
-UHD refuses to open a radio whose FPGA or firmware images were built for a
-different UHD. BioView recognises that refusal and says how to fix it: for an
-N2xx or X3xx, download the images with `uhd_images_downloader -t usrp2` or
-`-t x3xx`, then load them with `uhd_image_loader --args=type=...,addr=...`
-(the message fills in the radio's own type and address) and power-cycle it. An
-N3xx is updated as a whole, following Ettus' manual for it. Both need UHD's
-command-line tools, from an Ettus installation of the same UHD version.
+The frozen bundle sets `UHD_IMAGES_DIR` to its bundled images. B2xx radios load these images when they open. For radios that retain their own images, BioView recognizes UHD's compatibility error and reports the device-specific recovery steps. See [firmware and FPGA images](../devices/usrp.md#firmware-and-fpga-images).
 
 ## Configuration
 
@@ -148,18 +120,7 @@ The settings panel bounds each control by Ettus' specification for the radio
 it belongs to: each channel's gains by its own radio, the sample rate and
 carrier by what every radio in the group can reach.
 
-| Family | Carrier | Rx gain (dB) | Tx gain (dB) | Max rate |
-| --- | --- | --- | --- | --- |
-| B2xx | 70 MHz – 6 GHz | 0 – 76 | 0 – 89.75 | 61.44 MS/s |
-| N2xx (UBX) | 10 MHz – 6 GHz | 0 – 31.5 | 0 – 31.5 | 25 MS/s |
-| X3xx (UBX) | 10 MHz – 6 GHz | 0 – 31.5 | 0 – 31.5 | 200 MS/s |
-| N300, N310 | 10 MHz – 6 GHz | 0 – 75 | 0 – 65 | 153.6 MS/s |
-| N320, N321 | 3 MHz – 6 GHz | 0 – 60 | 0 – 60 | 250 MS/s |
-
-The N2xx and X3xx figures are a UBX daughterboard's; other boards span less,
-and UHD clamps a request to what the board can do. After every tune BioView
-reads back where each channel landed, and a channel more than 1 Hz from the
-carrier asked for is reported.
+The [device guide](../devices/usrp.md#gain-and-frequency-limits) lists the limits. For N2xx and X3xx, those bounds assume a UBX daughterboard. UHD can clamp a request to what the actual board supports. After tuning, the backend reads back the frequency and reports any channel that differs from the requested carrier by more than 1 Hz.
 
 A radio whose product is not in the table above (an E3xx or X4xx, say) is named
 in a dialog when it is discovered. It opens with a B210's defaults, and if the
@@ -185,7 +146,7 @@ to 1, phases to 0, and IFs to 10 %, 15 %, 20 % … of the sample rate.
 
 ## Sample rate
 
-If you request 3 MS/s on an N210, you get about 3.0303 MS/s. Rates on N2xx, X3xx and N3xx radios depend on available divisors of the master clock. At connection, BioView reads back the rate the device reached and uses it for demodulation, saving and plotting. The radios in a group have to agree on that rate to initialize. A B2xx can select a master clock to suit the requested rate.
+Rates on N2xx, X3xx and N3xx radios depend on available divisors of the master clock. At connection, BioView reads back the achieved rate and uses it for demodulation, saving and plotting. The radios in a group have to agree on that rate to initialize. A B2xx can select a master clock to suit the requested rate.
 
 ## Clocks and timing
 

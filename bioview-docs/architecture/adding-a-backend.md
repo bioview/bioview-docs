@@ -1,12 +1,14 @@
-# Adding a device backend
+# Adding support for devices
 
-## Currently Supported Backends
+BioView aims to provide a bridge between device specific APIs and common functionality that researchers expect. To this end, our goal is to leverage as many device APIs and wrap them into suitable abstractions that ensure all devices behave in a predictable fashion. Beyond that though, BioView already contains everything else you need! *(this reminds me of Steve Jobs introducing iOS and telling the crowd how it inherits a lot from macOS)*
 
-Start with what your device already knows how to do. It can open a connection, configure channels and give you samples. A BioView backend wraps those operations and tells BioView which channel and time each sample belongs to. After that, the Monitor can plot your device and the recorder can save it alongside the others. For a single instrument, the microphone in `src/bioview/server/device/microphone/` is a good place to start.
+![](https://i.insider.com/4c35edd37f8b9a2950b70200?width=600&format=jpeg&auto=webp)
 
-## Register the type and its settings
+To make this process easier, there are a few steps expected for adding device support, as shown below.
 
-When you put a new `type` in a `.bvi`, the reader needs to validate it, the Editor needs to know what to show and the server needs to know what to run. Here's where to wire those up in `src/bioview/`.
+## Register device type
+
+Part of getting BioView to recognize a new device is declaring it as a newly supported type that can be validated by the different components, i.e. the reader needs to validate it, the Editor needs to know what settings to show, and the server needs to know what to run. Here's the places you would provide information you'd do that -
 
 | Integration point | What to supply |
 | --- | --- |
@@ -16,15 +18,13 @@ When you put a new `type` in a `.bvi`, the reader needs to validate it, the Edit
 | `ui/bvi_editor.py` | Add the block's initial name to `DEFAULT_NAMES`, which **Add block** uses when it creates a group. |
 | `server/device/` | A device package exporting `BACKEND_CLASS` and `discover_devices()`. Add its loader to `server/device/__init__.py` so registration runs on server startup. |
 
-In the microphone package, `BACKEND_CLASS` is `MicrophoneBackend`. Its `discover_devices()` returns a dictionary keyed by input name, with one metadata dictionary per input. Return an empty dictionary when discovery succeeds and finds nothing. Supply the device name in each entry and include identifiers such as model and serial when available. The Configurator uses the same discovery call for its device list.
-
-For name-based discovery, use names that can be matched to a group's ID or to entries under `hardware`. If the driver can open instruments that it cannot enumerate, review the existing `listed_by_discovery(config)` hook in the BIOPAC package. Keep driver imports and availability checks in the hardware package so a missing driver can be reported for that family and the server can still load the others.
+For name-based discovery, use names that can be matched to a group's ID or to entries under `hardware`. **We strongly suggest** keeping driver imports and availability checks in the hardware package so a missing driver can be reported for individual device families and the server can still load the others.
 
 ## Implement the lifecycle
 
-Use `InstrumentBackend` for a group that selects one instrument from its hardware entries. It handles setting precedence, live-update dispatch and acquisition-worker startup and teardown. Use `Backend` directly when the group coordinates several instruments, as the USRP backend does. Both inherit the child command loop, response handling, logging and output workers.
+Use `InstrumentBackend` for a group that selects one instrument from its hardware entries. It handles setting precedence, live-update dispatch and acquisition-worker startup and teardown. Use `Backend` directly when the group coordinates several instruments, as the USRP backend does. In both cases, we have a common inheritance of the child command loop, response handling, logging and output workers.
 
-The server constructs the backend in its own process and then spawns the child. Use the base constructor's arguments: `group_id`, `group_config`, `response_queue`, `data_output_queue`, `save_output_queue`, `discovered_devices` and `log_queue`. Open persistent driver handles in the child. If a subclass needs process-local locks or threads, follow the base class's `_LOCAL_STATE_KEYS` and `_init_local_state()` pattern.
+BioView's [server](../architecture/server.md) is designed to run each device backend as its own process to ensure a malfunctioning device does not bring the entire app down with it. We recommend opening persistent driver handles in the child process, however, for better logging. If a subclass needs process-local locks or threads, follow the base class's `_LOCAL_STATE_KEYS` and `_init_local_state()` pattern.
 
 | Hook | Device responsibility |
 | --- | --- |
@@ -37,11 +37,11 @@ The server constructs the backend in its own process and then spawns the child. 
 
 For example, the microphone resolves an input during Initialize, opens its PortAudio stream at Start and closes it at Stop. A gain change updates the acquisition worker. A change to the input or sample rate requires reopening the stream. When a change affects exposed sources, the parent-side description and the worker's row order must agree. `InstrumentBackend` mirrors settings through `_apply_param_update_local()`.
 
-## Deliver a chunk
+## Stream data
 
-For an ordinary multichannel instrument, arrange each display array as **channels × samples**. Provide a `DataSource` for each row, in ascending channel order, with a stable `(group_id, channel)` identity. Set `display_rate` to the rate the Monitor actually receives.
+For an ordinary multichannel instrument, arrange each display array as **channels × samples**. Provide a `DataSource` for each row, in ascending channel order, with a stable `(group_id, channel)` identity. Set `display_rate` to the rate the Monitor actually receives. It is a good idea to declare data sources ahead of time for proper display in the UI. The capture worker can subclass `AcquisitionWorker` and call `deliver(save_item, display_data)`. 
 
-The capture worker can subclass `AcquisitionWorker` and call `deliver(save_item, display_data)`. For example, a two-channel microphone delivering 1,600 samples per channel at 16 kHz supplies 100 ms of data. Its first two chunks can have sample indices 0 and 1,600. The index advances by the number of samples **per channel**.
+For example, a two-channel microphone delivering 1,600 samples per channel at 16 kHz supplies 100 ms of data. Its first two chunks can have sample indices 0 and 1,600. The index advances by the number of samples **per channel**.
 
 | Save field | Meaning |
 | --- | --- |
@@ -55,13 +55,17 @@ The server uses these fields to align the new group with every other device in t
 
 ## Optional device capabilities
 
-- **Dedicated Monitor controls.** Register a panel in `ui/settings_panel/settings_handler.py` (`DEVICE_PANELS`) when the instrument needs live controls. Channel selection and plotting use the common source descriptors.
+- **Dedicated Monitor controls.** Register a panel in `ui/settings_panel/settings_handler.py` (`DEVICE_PANELS`) when the instrument needs live controls and variable edits.
 - **Editable device properties.** Export `EDITABLE_PROPERTIES` and `set_device_config(device_info, config)` if the Configurator can change a device property. USRP naming uses this interface.
 - **Long-running actions.** Advertise an action through `available_actions()` and implement `_run_action()`. The base class provides a worker thread, progress reporting and cancellation.
 - **Hardware restrictions and faults.** Set `ONE_PER_SERVER` to an explanatory message if the driver permits only one group. Use `notify()` for initialization notices and `report_fault()` for acquisition faults that occur after a command has returned.
 
 ## Verify the integration
 
-Give your driver fake a signal and timing you know in advance. Discover it, load a small study and save two runs without restarting the server (the second run checks that Stop left the group ready to start again). Open both files with `bioview.formats.open_bvr` and compare the device ID, labels, row order, rate and timing against what the fake sent. Try a missing device and a failed start too. The error should give the operator something they can act on.
+Give your driver fake a signal and timing you know in advance. Initialize the device, load a small study and save two runs without restarting the server (the second run checks that Stop left the group ready to start again). Open both files with `bioview.formats.open_bvr` and compare the device ID, labels, row order, rate and timing against what the fake sent. Try a missing device and a failed start too. The error should give the operator something they can act on.
 
 In the BioView repository, `tests/server/test_backend_contract.py` checks registered packages and discovery. `test_backend_spawn_pickle.py` covers process-local state. `test_microphone_acquisition.py` and `test_e2e_fake_streaming.py` give examples at the worker and session levels. When distributing a new driver, include its platform dependencies in the appropriate installer and verify acquisition on the physical instrument.
+
+## Availability
+
+Find the list of currently supported backends [here.](../devices/index.md)

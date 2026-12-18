@@ -15,13 +15,13 @@ Consider a study with a USRP and a microphone. The radio backend handles tuning 
 
 ## Extending acquisition
 
-To add an instrument, start with the driver calls and the channels you want BioView to expose. Register the new type and its settings so the Editor and server can find it. Once the backend delivers samples, BioView handles plotting and saving. Add a device panel if the instrument needs its own live controls. [Adding a device backend](../adding-a-backend.md)
+To add an instrument, start with the driver calls and the channels you want BioView to expose. Register the new type and its settings so the Editor and server can find it. Once the backend delivers samples, BioView handles plotting and saving. Add a device panel if the instrument needs its own live controls. [Adding a device backend](adding-a-backend.md)
 
-A new model that speaks an existing driver's protocol may fit the existing backend. For example, BioView uses one USRP backend for several radio families. Its family settings select the appropriate defaults, while the acquisition and delivery code remains shared. See [USRP radio groups](../../reference/usrp.md).
+A new model that speaks an existing driver's protocol may fit the existing backend. For example, BioView uses one USRP backend for several radio families. Its family settings select the appropriate defaults, while the acquisition and delivery code remains shared. See [USRP radio groups](../reference/usrp.md).
 
 ## Process lifetime and imports
 
-The [launcher](../launching.md) starts or reuses the acquisition server. The [server](../server.md) owns device groups across client sessions. The [client](../client.md) manages a window's connection and display receiver. The Editor and Viewer can open their respective files offline.
+The [launcher](launching.md) starts or reuses the acquisition server. The [server](server.md) owns device groups across client sessions. The [client](client.md) manages a window's connection and display receiver. The Editor and Viewer can open their respective files offline.
 
 ## Package layout
 
@@ -38,7 +38,7 @@ If you're trying to find where something happens in code, start at `src/bioview/
 | `signal_schemes` | CW, FMCW, pulsed Doppler, calibration overlay, DPIC balancer. |
 | `diagnostics` | The known-issue catalogue (`known_issues.json`) that turns driver errors into advice. |
 | `processing` | The Viewer's preprocessing stages and statistics. |
-| `datatypes` | `DataSource`, the configuration classes and the [.bvi schema](../../reference/bvi-schema.md), worker base classes. |
+| `datatypes` | `DataSource`, the configuration classes and the [.bvi schema](../reference/bvi-schema.md), worker base classes. |
 | `utils` | Framing, bounded-queue policies, filtering, logging. |
 | `protocol` | `Command`, `Response`, status enums, the handshake. |
 | `constants` | Ports, timeouts, queue depths, version. |

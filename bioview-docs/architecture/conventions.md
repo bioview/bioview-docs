@@ -99,9 +99,6 @@ support static checking; they do not validate values at runtime.
 
 When a driver or I/O call fails, handle the error that call documents and report it before falling back. Use ownership checks, context managers and `finally` so a reviewer can see what gets released. Leave programming errors visible. A queue can change between checking it and using it (another consumer might beat you to it), so handle the specific race at the operation itself.
 
-The [cleanup review](cleanup-review.md) records the decision for every audited
-suppression block, the two remaining race cases, and the processing simplification.
-
 ### Comments and docstrings
 
 * A docstring is one line saying what the thing is or returns.

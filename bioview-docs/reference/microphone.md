@@ -1,55 +1,16 @@
 # Microphone backend
 
-A stereo input gives you two rows, one per channel. `MicrophoneBackend` opens the input through PortAudio using `sounddevice`, and the acquisition worker delivers those rows to both the recorder and the Monitor at the rate the device accepts. If you're trying to choose an input, start with the setup guide. [Microphone setup](../devices/microphone.md)
+To enable audio input, `MicrophoneBackend` relies upon Python's `sounddevice` module which bases itself on OS-native calls for acquiring data. It emits one row per input channel and the same negotiated sample rate is used for both saving and display throughout BioView, without downsampling. See [microphone setup](../devices/microphone.md) for selecting an input and [configuration](configuration.md#microphone-microphone) for keys and defaults.
 
-## Configuration
-
-Keys and defaults are in the [configuration reference](configuration.md#microphone-microphone).
-`channels` is a count, not BIOPAC's input-enable mask. Audio is saved and sent
-for display at the negotiated rate; it has no `save_downsample_factor` or
-`display_downsample_factor`.
-
-## Naming the input
-
-`device` accepts:
-
-* `"default"` or an omitted value: the host's default input;
-* an integer: a PortAudio input index;
-* a discovery key: the sanitized name shown by BioView, such as `Headset_Microphone_USB`;
-* a case-insensitive substring of the host's input name, such as `"headset"`.
-
-Discovery replaces punctuation with underscores. If sanitized keys collide,
-the later key gets an index suffix. Explicitly named inputs are used as requested;
-if they will not open, the error names that input rather than substituting another.
-
-### When there is no default input
-
-The fallback checks non-loopback candidates by opening a stream. It chooses the
-first usable input and logs which one it chose. If none opens, the error lists
-the rejected inputs and the available names.
-
-Loopbacks such as **Stereo Mix** and **What U Hear** record the computer's output,
-which may include participant instructions. The fallback excludes them by name.
-An operating-system default or an explicitly selected device is still respected,
-so check your input and preview it before recording.
-
-## Silence detection
-
-After five seconds of digital silence, the backend logs a warning once per
-streaming run. The stream may be healthy while the input is muted, unplugged,
-or set to zero gain. A genuinely quiet input can also produce silence.
-The backend reports when a signal returns.
+BioView makes a best effort to skip loopback devices and test audio inputs by opening streams before rejecting specified sources but a misconfiguration can genuinely happen if the user so desires. To ensure audio device is working, BioView tries to detect silences by applying a gain, and comparing each chunk's peak absolute amplitude with a floor of `1e-6`. It logs one warning after five seconds below the threshold and resets the detector when a chunk exceeds it.
 
 ## Negotiating the sample rate
 
-The backend first tries the requested rate. If the input cannot open at that
-rate, it tries the device's native rate, then 48, 44.1, 32, 22.05, 16, 11.025,
-and 8 kHz. A fallback is reported in the log. Samples are captured at the
-negotiated rate without resampling.
+The backend first tries the requested rate. If the input cannot open at that rate, it tries the device's native rate, then 48, 44.1, 32, 22.05, 16, 11.025, and 8 kHz. A fallback is reported in the log. Samples are captured at the negotiated rate without resampling.
 
 If you ask for 16 kHz and the input opens at 44.1 kHz, the file should still play back at the right speed. Rate negotiation runs in the parent process before it advertises the sources. Both `display_rate` and the recording metadata get the achieved 44.1 kHz rate.
 
-??? note "Why the probe opens a stream"
+??? note "Why does the probe open a stream?"
 
     A format check can succeed while opening the input fails. Earlier Windows
     observations on a Realtek device found both a FrontMic input that passed
@@ -58,7 +19,7 @@ If you ask for 16 kHz and the input opens at 44.1 kHz, the file should still pla
     about every device. BioView therefore tests candidate settings by briefly
     opening and closing an input stream.
 
-??? note "Why BioView keeps the negotiated rate"
+??? note "Why does BioView keep the negotiated rate?"
 
     Resampling across chunks requires persistent filter state to avoid boundary
     artifacts. Keeping the negotiated rate preserves the captured samples and
@@ -90,10 +51,7 @@ already been counted. The writer can detect that loss as a gap. See
 
 ## Display cost
 
-All captured samples enter the display path. A 44.1 kHz input sends more samples
-than a typical 1 kHz physiological stream. If GUI rendering falls behind, try
-fewer visible plots or a shorter display window. Hiding a plot does not reduce
-the audio capture rate or the saved samples.
+All captured samples enter the display path. Hiding a plot can reduce GUI rendering work, while audio capture, recording, and delivery to the client continue at the negotiated rate.
 
 ## Availability
 
