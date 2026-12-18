@@ -176,10 +176,12 @@ nav:
       - Microphone: introduction/devices/microphone.md
     - License: introduction/license.md
   - Architecture:
-    - Components and Extensibility: architecture/components.md
-    - Application Lifetimes: architecture/launching.md
+    - Components: architecture/components.md
     - Acquisition Server: architecture/server.md
     - Acquisition Client: architecture/client.md
+    - Application Lifetimes: architecture/launching.md
+    - Client–Server Control: architecture/control.md
+    - Streaming and Recording: architectures/streaming.md
     - Device Backends:
       - Adding a Device Backend: architecture/backend/adding-a-backend.md
       - USRP Radio Groups: architecture/backend/usrp.md
@@ -190,11 +192,6 @@ nav:
     - Experiment Schema: protocol/experiment-schema.md
     - TCP Messages and Framing: protocol/protocol.md
     - Recording File Format (.bvr): protocol/bvr-format.md
-  - Data Flow:
-    - data-flow/index.md
-    - Client–Server Control: data-flow/control.md
-    - Interprocess Communication: data-flow/ipc.md
-    - Streaming and Recording: data-flow/streaming.md
   - Guarantees:
     - Integrity: guarantees/integrity.md
     - Synchronicity: guarantees/synchronicity.md
