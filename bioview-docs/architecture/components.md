@@ -1,54 +1,39 @@
 # Components and extensibility { #architecture }
 
-Consider a study with a USRP and a microphone. The radio backend handles tuning and demodulation, and the microphone backend reads the audio input. The server chooses each backend from the group's type and runs it in its own process. Both accept the same acquisition commands and hand back named channels, so the same Monitor and recorder can work with both.
+Say you're recording a radar trace and a microphone in the same study. The radio backend tunes and demodulates the signal. The microphone backend reads the audio input. Each runs in its own process and gives the server the same things: named sources, display frames, and timestamped chunks for the recording. That's how the same Monitor and Viewer can work with both instruments.
 
 --8<-- "includes/diagrams/ownership.html"
 
 ## Where the hardware dependency ends
 
-| Component | Responsibility | What the neighboring component receives |
-| --- | --- | --- |
-| Device backend | Open the instrument, configure its channels and acquire samples. | The server receives operation results, source descriptors, display samples and timestamped save chunks. |
-| Acquisition server | Admit clients, coordinate device groups and write one recording. | A client receives control replies and a display stream. The Viewer can later read the recording from disk. |
-| Acquisition client | Send commands, track group state and receive display frames. | The Monitor receives samples with source labels and can choose a different plot layout for each window. |
-| BVI Editor and Viewer | Prepare a study or inspect a completed run. | The Editor writes a study configuration. The Viewer reads device rates, row descriptions and timestamps from the recording. |
+| Component | What it owns |
+| --- | --- |
+| Device backend | Driver calls, channel definitions, and sample acquisition. |
+| [Acquisition server](server.md) | Device groups, client sessions, and the shared recording. |
+| [Acquisition client](client.md) | Sending commands and receiving status and display samples for a window. |
+| BVI Editor and Viewer | Editing the study and reading the recording, respectively. Both can open their files offline. |
 
 ## Extending acquisition
 
-To add an instrument, start with the driver calls and the channels you want BioView to expose. Register the new type and its settings so the Editor and server can find it. Once the backend delivers samples, BioView handles plotting and saving. Add a device panel if the instrument needs its own live controls. [Adding a device backend](adding-a-backend.md)
+Start with the driver calls and decide what channels you want to expose. Register the backend and its settings, then implement the shared acquisition commands and sample delivery. BioView takes care of timing, plotting, and recording once your backend hands over its chunks. Add a settings panel if the device needs live controls. [Adding a device backend](backend/adding-a-backend.md)
 
-A new model that speaks an existing driver's protocol may fit the existing backend. For example, BioView uses one USRP backend for several radio families. Its family settings select the appropriate defaults, while the acquisition and delivery code remains shared. See [USRP radio groups](../reference/usrp.md).
-
-## Process lifetime and imports
-
-The [launcher](launching.md) starts or reuses the acquisition server. The [server](server.md) owns device groups across client sessions. The [client](client.md) manages a window's connection and display receiver. The Editor and Viewer can open their respective files offline.
+For a new model that uses an existing driver, look at what the backend already shares. The USRP backend, for example, uses family-specific defaults while keeping the same acquisition and delivery code. [USRP radio groups](backend/usrp.md)
 
 ## Package layout
 
-If you're trying to find where something happens in code, start at `src/bioview/`. The apps are at the package root. The widgets, drivers and file readers each have a home below it.
+The apps live at the root of `src/bioview/`. The [launcher](launching.md) picks the app and starts or reuses a server when needed.
 
-| Module or subpackage | Contents |
+| If you're looking for… | Start in |
 | --- | --- |
-| `launcher` | The one entry point: picks the app from `--role` or a document's suffix, and makes sure a server exists for apps that need one. |
-| `monitor`, `configurator`, `viewer`, `editor`, `server_app`, `bug_reporter` | The app entry modules. |
-| `ui` | Qt widgets shared by the apps, and the theme (`ui/theme.py`). |
-| `client` | The Monitor's and Configurator's connection to a server: `Client`, its workers, local-server lifetime. |
-| `server` | The headless server, the `Backend` base classes, the USRP, BIOPAC and microphone backends, and the shared save/display workers. |
-| `formats` | `.bvr` reading (`open_bvr`), processed-recording writing, sync reports. |
-| `signal_schemes` | CW, FMCW, pulsed Doppler, calibration overlay, DPIC balancer. |
-| `diagnostics` | The known-issue catalogue (`known_issues.json`) that turns driver errors into advice. |
-| `processing` | The Viewer's preprocessing stages and statistics. |
-| `datatypes` | `DataSource`, the configuration classes and the [.bvi schema](../reference/bvi-schema.md), worker base classes. |
-| `utils` | Framing, bounded-queue policies, filtering, logging. |
-| `protocol` | `Command`, `Response`, status enums, the handshake. |
-| `constants` | Ports, timeouts, queue depths, version. |
+| Widgets and app theme | `ui` |
+| Connections and local-server lifetime | `client` |
+| Device workers and recording | `server` |
+| Waveforms, preprocessing, and file readers | `signal_schemes`, `processing`, `formats` |
+| Study settings and source descriptors | `datatypes` |
+| Driver messages, protocol types, and limits | `diagnostics`, `protocol`, `constants` |
 
 ### Layering
 
-Import contracts in `pyproject.toml`, checked by `lint-imports`, enforce this
-order; a module may import only the layers below it:
+`lint-imports` checks the import order in `pyproject.toml`. The server has its own contract keeping it free of Qt so it can run headless.
 
 --8<-- "includes/diagrams/import-layers.html"
-
-A second contract keeps `bioview.server` free of Qt, so the server runs headless and
-a frozen server child never loads a GUI toolkit.

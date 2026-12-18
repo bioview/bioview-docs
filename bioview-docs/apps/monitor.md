@@ -67,7 +67,7 @@ Expand a group in the sidebar to see its hardware controls. Supported settings, 
 For example, USRP blocks have three sub-tabs -
 
 * **Radio** sets gains, IF amplitude, phase and frequency, sample rate and carrier frequency.
-* **Channels & DPIC** selects the [channel map](../reference/usrp.md#channel-addressing-and-mimo) and cancellation loops while stopped. **Balance** runs [DPIC](../reference/dpic.md#running-it) while the Monitor remains responsive. **Cancel** ends the search while acquisition continues. **Stop** ends both.
+* **Channels & DPIC** selects the [channel map](../architecture/backend/usrp.md#channel-addressing-and-mimo) and cancellation loops while stopped. **Balance** runs [DPIC](../architecture/backend/usrp.md#configuration-and-controls) while the Monitor remains responsive. **Cancel** ends the search while acquisition continues. **Stop** ends both.
 * **Display & Calibration** contains the filter for the live plot and controls for calibration pulses. The display filter leaves the recorded samples untouched.
 
 *This is of course just an example. Other devices will work differently depending on their implementations.*

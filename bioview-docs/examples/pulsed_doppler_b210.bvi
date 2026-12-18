@@ -1,0 +1,27 @@
+{
+    "Experiment": {
+        "type": "EXPERIMENT",
+        "enable_save": true,
+        "save_dir": "./recordings",
+        "file_name": "pulsed_doppler.bvr",
+        "display_sources": ["RF: Tx1Rx1"]
+    },
+    "RF": {
+        "type": "USRP",
+        "signal_scheme": "pulsed_doppler",
+        "sample_rate": 1000000,
+        "carrier_freq": 915000000,
+        "pulsed_doppler": {
+            "pulse_width_s": 0.00001,
+            "pulse_repetition_interval_s": 0.001,
+            "doppler_if_hz": 100000
+        },
+        "hardware": {
+            "MyB210": {
+                "tx_channels": [0],
+                "rx_channels": [0],
+                "if_freq": [100000]
+            }
+        }
+    }
+}

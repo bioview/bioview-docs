@@ -1,6 +1,6 @@
 # Naming, units and source identity
 
-When a setting travels from a study file to a device panel and on into the recording, you should be able to recognize it along the way. Use names that tell you what a value means and give its unit where applicable. For example, `time_budget_s` tells you there's a time limit and that it's in seconds.
+A key like `time_budget_s` tells you what the setting means and what unit to use. Keep that name consistent in the study file, Editor and backend.
 
 ## Configuration keys
 
@@ -19,20 +19,7 @@ Keys predating the unit-suffix rule carry their unit in the documentation instea
 `sample_rate`, `carrier_freq`, `if_freq`, `if_filter_bw` (Hz) and `tx_gain`,
 `rx_gain` (dB).
 
-Each configuration key has two complementary declarations, with consistency
-enforced by an automated test:
-
-* the configuration class's `KNOWN_KEYS` (`datatypes/configuration/*.py`), which
-  identifies unrecognized keys during validation;
-* the [.bvi schema](../reference/bvi-schema.md) (`datatypes/configuration/schema.py`),
-  which gives the key its kind, default and help text for the BVI Editor.
-
-`tests/core/test_config_schema.py` fails when a key is in one and not the other.
-Human-readable labels for keys live in `datatypes/configuration/labels.py`; a key without an
-entry is prettified from its name (`chirp_start_hz` → "Chirp start (Hz)").
-
-Pre-beta, renaming a key needs no compatibility shim: rename it everywhere,
-including the schema, the labels, the example files in the docs and this site.
+Declare each key in `KNOWN_KEYS` for validation and in the [.bvi schema](../reference/bvi-schema.md) for its kind, default and help. The schema test checks that they agree. When renaming a pre-release key, update the class, schema, labels, examples and docs together. Display labels live in `datatypes/configuration/labels.py`.
 
 ## Device groups, sources and channels
 
@@ -41,14 +28,14 @@ including the schema, the labels, the example files in the docs and this site.
 | Group id | The block's key in the `.bvi`. | User-chosen (`RF`, `BIOPAC`). Prefixes every source and log line. |
 | Source name | `"<group_id>: <label>"` | What the UI and `display_sources` show: `RF: Tx1Rx1`. |
 | `DataSource` identity | `(group_id, channel)` | `label` is excluded from equality and hashing, so it can change freely. |
-| USRP pair label | `Tx<i>Rx<j>` | `i`, `j` are **1-based positions within the measurement set**, not global indices, so labels stay stable when channels are reserved for DPIC injection. |
+| USRP pair label | `Tx<i>Rx<j>` | `i`, `j` are **1-based positions within the measurement set**, not global indices, after excluding reserved channels from automatic measurement layouts. |
 | Phase / Q row | `<pair>_Phase` | The second component of a pair, adjacent to it by channel. |
 | Calibration reference | `CalRef_Tx<n>` | One per injecting Tx (1-based global Tx) when `record_reference` is set. |
 | BIOPAC label | `Ch<n>` | 1-based over **enabled** channels, unless `labels` is given. |
 | Microphone label | `Audio`, or `Audio<n>` | `Audio1`… when there is more than one channel. |
 | USRP name | `uhd.find` name, or an alias | Unnamed radios become `<product>_<serial>`. |
 
-When you write the configuration, channel indices start at 0. Labels in the Monitor start at 1. For a single USRP with its first transmitter and receiver enabled, that's a configured pair of `0, 0` and a plot named `Tx1Rx1`.
+On a single USRP with the first transmitter and receiver enabled, configure the pair as `0, 0` and look for `Tx1Rx1` in the Monitor.
 
 ## Files
 
@@ -84,20 +71,11 @@ See [the .bvr format](../reference/bvr-format.md).
 
 ### Type annotations
 
-Annotate every function's parameters and return value, including private helpers,
-callbacks and test fixtures. `self` and `cls` need no redundant annotations.
-Annotate class and module attributes; ordinary local variables may use inference.
-Use `None` for functions without a return value and explicit unions for optional
-values. Preserve the full set of inputs the implementation accepts.
-
-Prefer concrete types, `Self`, generics, protocols for structural interfaces, and
-`TypedDict` for structured payloads. Keep `Any` at genuinely dynamic boundaries
-such as open-ended configuration values and native driver interfaces. Annotations
-support static checking; they do not validate values at runtime.
+Annotate parameters, returns, and class and module attributes. This also applies to helpers, callbacks and test fixtures. Leave `self`, `cls` and inferred locals as they are. Use explicit unions for optional values, `TypedDict` for structured payloads, and `Any` at dynamic boundaries such as native drivers. Runtime validation still belongs at the boundary.
 
 ### Exception handling
 
-When a driver or I/O call fails, handle the error that call documents and report it before falling back. Use ownership checks, context managers and `finally` so a reviewer can see what gets released. Leave programming errors visible. A queue can change between checking it and using it (another consumer might beat you to it), so handle the specific race at the operation itself.
+Catch and report the errors a driver or I/O call documents. Use context managers or `finally` for cleanup and let programming errors surface. For a shared queue, handle a full or empty result at the operation itself. Another consumer can change the queue after a separate check.
 
 ### Comments and docstrings
 
@@ -112,7 +90,7 @@ When a driver or I/O call fails, handle the error that call documents and report
 The base `Backend` implements shared behavior, including status reporting,
 logging, lifecycle messages, save/display workers and bounded queues. Subclasses
 provide device-specific initialization, source definitions and the status
-description returned by `describe()`. See [Adding a device backend](adding-a-backend.md).
+description returned by `describe()`. See [Adding a device backend](backend/adding-a-backend.md).
 
 ### Tests
 

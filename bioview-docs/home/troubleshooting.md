@@ -126,7 +126,7 @@ by name in the `.bvi`, then preview the signal before recording. See
 For a USRP, check whether the spikes line up with receive-buffer boundaries or
 with a loss warning. Small buffers can make filtering edge effects visible;
 review `num_recv_frames` in `device_args` and the
-[USRP backend notes](../reference/usrp.md). A spike alone does not establish the cause.
+[USRP backend notes](../architecture/backend/usrp.md). A spike alone does not establish the cause.
 
 ## Performance considerations
 

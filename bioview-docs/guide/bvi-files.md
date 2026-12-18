@@ -106,7 +106,7 @@ A routine needs a recording folder and file name. Check its duration in the Edit
 
 ## Device Blocks
 
-A short example snippet for each is shown below:
+The examples below show the settings you'll typically start with. For the full list and defaults, see [Every key](../reference/bvi-schema.md#every-key).
 
 === "USRP"
 

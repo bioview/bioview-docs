@@ -24,7 +24,7 @@ For name-based discovery, use names that can be matched to a group's ID or to en
 
 Use `InstrumentBackend` for a group that selects one instrument from its hardware entries. It handles setting precedence, live-update dispatch and acquisition-worker startup and teardown. Use `Backend` directly when the group coordinates several instruments, as the USRP backend does. In both cases, we have a common inheritance of the child command loop, response handling, logging and output workers.
 
-BioView's [server](../architecture/server.md) is designed to run each device backend as its own process to ensure a malfunctioning device does not bring the entire app down with it. We recommend opening persistent driver handles in the child process, however, for better logging. If a subclass needs process-local locks or threads, follow the base class's `_LOCAL_STATE_KEYS` and `_init_local_state()` pattern.
+BioView's [server](../server.md) is designed to run each device backend as its own process to ensure a malfunctioning device does not bring the entire app down with it. We recommend opening persistent driver handles in the child process, however, for better logging. If a subclass needs process-local locks or threads, follow the base class's `_LOCAL_STATE_KEYS` and `_init_local_state()` pattern.
 
 | Hook | Device responsibility |
 | --- | --- |
@@ -49,9 +49,9 @@ For example, a two-channel microphone delivering 1,600 samples per channel at 16
 | `sample_idx` | The device's index of the first saved sample in the chunk, in units of saved samples per channel. Preserve measurable gaps in this counter. |
 | `t_wall` | The acquisition time of that first sample, expressed in Unix seconds. Map the device clock to host time or estimate the capture delay, as the microphone does. |
 
-Pass `_worker_save_queue()` to the worker to honor the session's recording setting. In a display-only run, the worker can call `deliver(None, display_data)`. During recording, `SaveForwarder` adds the group ID. The base recording description uses `sample_rate` and the ordered display sources. Override `get_save_rate()` or `_save_rows()` for a different saved rate or row set. A backend with paired components also describes the pair in `describe_for_recording()`. See the [recording format](../reference/bvr-format.md).
+Pass `_worker_save_queue()` to the worker to honor the session's recording setting. In a display-only run, the worker can call `deliver(None, display_data)`. During recording, `SaveForwarder` adds the group ID. The base recording description uses `sample_rate` and the ordered display sources. Override `get_save_rate()` or `_save_rows()` for a different saved rate or row set. A backend with paired components also describes the pair in `describe_for_recording()`. See the [recording format](../../reference/bvr-format.md).
 
-The server uses these fields to align the new group with every other device in the recording. See [Synchronicity](../guarantees/synchronicity.md) for the timing guarantees and how to check them.
+The server uses these fields to align the new group with every other device in the recording. See [Synchronicity](../../guarantees/synchronicity.md) for the timing guarantees and how to check them.
 
 ## Optional device capabilities
 
@@ -68,4 +68,4 @@ In the BioView repository, `tests/server/test_backend_contract.py` checks regist
 
 ## Availability
 
-Find the list of currently supported backends [here.](../devices/index.md)
+Find the list of currently supported backends [here.](../../devices/index.md)

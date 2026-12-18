@@ -97,7 +97,7 @@ strong direct leakage into the receiver so small target changes are not swamped.
 * The cancelling transmitter must use the **same IF** as the one it cancels.
 * `auto_on_start` balances at every Start (up to two minutes, set by
   `time_budget_s`); you can also press **Balance** in the device panel while streaming.
-  See [DPIC](../reference/dpic.md) for how the search works.
+  See [DPIC](../architecture/backend/usrp.md#direct-path-interference-cancellation-dpic) for how the search works.
 
 ### FMCW chirps
 
@@ -108,7 +108,7 @@ strong direct leakage into the receiver so small target changes are not swamped.
 ```
 
 The radio repeats a 1 ms chirp from 50 to 450 kHz above the carrier, with 0.5 ms
-of silence between chirps. See [Signal schemes](../reference/signal-schemes.md).
+of silence between chirps. See [radio waveforms and demodulation](../architecture/backend/usrp.md#radio-waveforms-and-demodulation) for the other modes.
 
 ## Multimodal
 

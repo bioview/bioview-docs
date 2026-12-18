@@ -177,21 +177,17 @@ nav:
     - License: home/license.md
   - Architecture:
     - Components and Extensibility: architecture/components.md
-    - Application Launch and Lifetime: architecture/launching.md
+    - Application Lifetimes: architecture/launching.md
     - Acquisition Server: architecture/server.md
     - Acquisition Client: architecture/client.md
-    - Adding a Device Backend: architecture/adding-a-backend.md
-    - Device Implementations:
-      - USRP Radio Groups: reference/usrp.md
-      - BIOPAC Instruments: reference/biopac.md
-      - Microphone Inputs: reference/microphone.md
+    - Device Backends:
+      - Adding a Device Backend: architecture/backend/adding-a-backend.md
+      - USRP Radio Groups: architecture/backend/usrp.md
+      - BIOPAC Instruments: architecture/backend/biopac.md
+      - Microphone Inputs: architecture/backend/microphone.md
   - Protocol:
-    - reference/index.md
     - Naming, Units and Source Identity: architecture/conventions.md
-    - Study Configuration (.bvi): reference/configuration.md
     - Configuration Schema and Validation: reference/bvi-schema.md
-    - Radio Waveforms and Demodulation: reference/signal-schemes.md
-    - Direct-Path Interference Cancellation: reference/dpic.md
     - TCP Messages and Framing: reference/protocol.md
     - Recording File Format (.bvr): reference/bvr-format.md
   - Data Flow:

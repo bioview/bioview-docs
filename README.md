@@ -17,7 +17,7 @@ Researchers use `guide/` to set up instruments and run studies. The pages in `ar
 - **Example configurations** in `bioview-docs/examples/*.bvi` are downloadable and
   embedded into `guide/examples.md` with snippets (`--8<--`), so the page and the
   download cannot differ.
-- **The key tables** in `reference/configuration.md` ("Every key") are generated
+- **The key tables** in `reference/bvi-schema.md` ("Every key") are generated
   from `bioview.datatypes.configuration.schema` by `tools/schema_docs.py` in the
   `bioview` repository; regenerate them when keys change.
 

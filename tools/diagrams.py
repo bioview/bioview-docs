@@ -515,6 +515,63 @@ figure(
     "Reserving injection channels changes that set; labels are not global indices.",
 )
 
+waveform_rows = (
+    text(14, 41, "CW", "bv-svg-heading")
+    + text(14, 59, "Fixed IF", "bv-svg-small")
+    + line(185, 47, 576, 47, "bv-control")
+    + text(14, 107, "FMCW", "bv-svg-heading")
+    + text(14, 125, "Swept IF", "bv-svg-small")
+    + line(185, 122, 335, 88, "bv-control")
+    + line(385, 122, 535, 88, "bv-control")
+    + text(360, 110, "Idle", "bv-svg-small", "middle")
+    + text(14, 174, "Pulsed Doppler", "bv-svg-heading")
+    + text(14, 192, "Gated IF", "bv-svg-small")
+    + line(185, 180, 220, 180, "bv-control")
+    + line(355, 180, 390, 180, "bv-control")
+    + line(525, 180, 560, 180, "bv-control")
+    + arrow(185, 218, 635, 218)
+    + text(635, 241, "Time", "bv-svg-small", "end")
+)
+figure(
+    "usrp-waveforms",
+    "What the transmitter sends",
+    svg(
+        660, 250,
+        "Three rows show frequency over time during transmission. CW holds a "
+        "constant intermediate frequency, FMCW repeats an upward sweep with an "
+        "idle interval, and pulsed Doppler gates a fixed intermediate frequency.",
+        waveform_rows,
+    ),
+    "Each line marks an active transmit interval. Pulse widths and spacing are illustrative.",
+)
+
+calibration_bursts = (
+    text(16, 26, "Modulation envelope", "bv-svg-heading")
+    + line(22, 88, 632, 88, "bv-display", True)
+    + '<polyline class="bv-control" points="52,108 72,68 92,108 112,68 132,108 '
+    '152,68 172,108 172,88 352,88 352,108 372,68 392,108 412,68 432,108 452,68 '
+    '472,108 472,88 600,88"/>'
+    + line(52, 113, 52, 163)
+    + line(172, 113, 172, 135)
+    + line(352, 113, 352, 163)
+    + arrow(52, 128, 172, 128, "bv-control")
+    + text(112, 148, "Burst duration", "bv-svg-small", "middle")
+    + arrow(52, 160, 352, 160, "bv-save")
+    + text(202, 181, "Packet spacing (start to start)", "bv-svg-small", "middle")
+    + text(262, 75, "Unmodulated carrier", "bv-svg-small", "middle")
+)
+figure(
+    "usrp-calibration",
+    "Calibration is a burst on top of the transmit waveform",
+    svg(
+        660, 194,
+        "Three triangular pulses form a burst. The modulation returns to zero "
+        "between bursts. Packet spacing is measured from one burst start to the next.",
+        calibration_bursts,
+    ),
+    "The envelope returns to zero between bursts. The underlying transmit mode determines what is on air during that interval.",
+)
+
 dpic = rect(16, 36, 190, 70, "bv-svg-control")
 dpic += text(32, 64, "Measurement Tx", "bv-svg-heading") + text(
     32, 88, "Same IF tone", "bv-svg-small"

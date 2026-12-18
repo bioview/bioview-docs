@@ -1,105 +1,318 @@
 # Configuration schema and validation
 
-When you add a setting, the Editor needs to know what control to put on screen, what value to show by default and what it will accept. Put those details in `bioview.datatypes.configuration.schema`. The Editor and the generated configuration reference both read this schema, so the new setting can show up in both.
+If you add a setting to a `.bvi`, the Editor needs to know what control to show, what value to use by default and which values to accept. Define those in `datatypes/configuration/schema.py`. The same schema drives validation and the [settings tables](#every-key).
 
 ## The schema
 
 --8<-- "includes/diagrams/schema.html"
 
-* **`Setting.path`** is dotted for nested keys: `calibration.enabled` lives at
-  `block["calibration"]["enabled"]`. `key` and `parent` are derived from it and
-  feed `datatypes.configuration.labels.label_for`, so labels are shared with the Monitor's
-  Configure dialog.
-* **`kind`** is one of `bool`, `int`, `float`, `text`, `choice`, `list` (with
-  `element`), `duration` (`90`, `"3m"`, `"2:30"`), `number_or_text` (audio input
-  names or indices), `folder`, `file`. It decides the widget and how typed text is
-  parsed back (`ui.bvi_form.parse_setting`).
-* **`minimum` / `maximum`** bound a number, or every number in a list;
-  `exclusive_minimum` makes the lower bound strict ("more than 0").
-  `range_text()` words the range for the form's help line and for messages.
-* **`broadcast`** marks a per-channel list that also takes one number for every
-  channel (gains, levels, phases, filter width); a single typed value is saved as a
-  plain number, which the USRP backend broadcasts, rather than as a one-item list
-  the backend would refuse for a multi-channel radio.
-* **`default`** is read from `BASE_<TYPE>_CONFIG` through `_from()` wherever the
-  configuration class has one, so the schema cannot drift from what the backend
-  applies. Defaults owned elsewhere (USRP family values, `DpicBalancer` fields,
-  the backend's `save_both_components`) are restated with the owner named in the
-  help text, or left `None` with `nullable=True`.
-* **A `Collection`** is a list of entries under one key: `named=True` for a dict
-  (`hardware`: radio name → settings), `named=False` for a list (`routines`,
-  `channel_map.dpic`, `channel_map.pairs`). Its `template` is what **Add item**
-  inserts.
-* **`internal_keys`** are read by the class but set by BioView, not manually
-  (`save_label`, `record_duration_s`), or refused (`cdma`). They are excluded from
-  the form without being reported as unknown.
-* **`entry_keys_at_block`** are collection-entry keys a block may also carry once
-  for every entry: on a USRP group, every radio key plus `if_filter_bw`.
+| Field | What it controls |
+| --- | --- |
+| `Setting.path` | Where to write the value. For example, `calibration.enabled` lives under `calibration`. |
+| `kind` | How the form parses the value, such as a number, duration, file path or list of a given element type. |
+| `minimum`, `maximum`, `exclusive_minimum` | Bounds for numbers, including each number in a list. |
+| `broadcast` | Lets a per-channel setting accept one value for every channel. The Editor saves that as a scalar. |
+| `default` | The value the form displays when a key is absent. `_from()` reads it from `BASE_<TYPE>_CONFIG` when the configuration class owns it. |
+| `Collection` | A named dict such as `hardware`, or a list such as `routines`. **Add item** inserts the collection's template. |
+| `internal_keys`, `entry_keys_at_block` | Keys recognized outside the main form. The former covers internal values such as `save_label`. The latter allows radio settings at group level. |
 
-`schema_for(block)` returns the `BlockSchema` for a block by its `type`, and
-`BLOCKS` maps every type to its schema.
+`schema_for(block)` selects a `BlockSchema` by `type`. Form labels come from `datatypes.configuration.labels`, shared by the Editor and the Monitor.
 
 ### Keeping the schema consistent
 
-`tests/core/test_config_schema.py` checks, for every block type:
-
-1. a block holding every schema setting (and one entry per collection) has no
-   unknown keys according to the configuration class;
-2. every key in the class's `KNOWN_KEYS` is a schema setting, a collection, an
-   internal key or an entry key;
-3. the block template parses cleanly;
-4. every default passes its own setting's checks, so a range cannot contradict
-   the value BioView applies.
-
-If you add a key to a configuration class and the schema test fails, check that the new setting also has a kind, default and help text here. Those are what let it appear in the Editor and the reference. [Generated settings reference](configuration.md#every-key)
+`tests/core/test_config_schema.py` checks the schema against each class's `KNOWN_KEYS` in both directions. It also parses block templates and validates defaults. When adding a key, check its kind, default, bounds and help text alongside the configuration class.
 
 ## The editor
 
 --8<-- "includes/diagrams/editor.html"
 
-* The editor holds the file as a dictionary and edits it in place. Unknown
-  JSON values are retained. Saving normalizes formatting through `dumps_bvi`,
-  the same writer the Monitor uses.
-* **Unset is a state, not a value.** A row whose key is absent shows the default as
-  placeholder text (or as the checkbox / combo state); editing it writes the key;
-  the reset button or an emptied text box removes it with `del_path`, which also
-  prunes nested objects left empty. Saved files therefore contain only what the
-  author chose.
-* **Unknown keys**: `ui.bvi_form.unknown_keys` lists top-level keys of an entry that
-  no setting, collection, internal or entry key accounts for; the form shows them
-  read-only with a remove button.
+Open a file and the Editor works on its JSON dictionary. If a key is missing, the form shows its default without writing it to the file. Editing sets the key. Resetting the field removes it and prunes empty parent objects. An unknown key is displayed read-only with a remove button, so opening and saving a file preserves it unless you remove it.
 
 ### Validation
 
-Here's what happens as you type a value, leave the field and check the whole study. The same schema drives each check.
-
-1. **Keystrokes.** Each text field carries a `SettingValidator` (`QValidator`). Text
-   that cannot become a value of the setting's kind is `Invalid` and never appears
-   (letters in a number, a minus sign where the minimum is non-negative, `3x` as a
-   duration). Text that could still become one (`1e`, an out-of-range number) is
-   `Intermediate`: Qt does not emit `editingFinished` for it, so it is never
-   committed, and the row outlines it in red and reports
-   `Setting.problem()`'s sentence on the window's status line.
-2. **Commit.** `parse_setting` parses the text and runs `Setting.problem()` again
-   before `set_path` writes anything.
-3. **Whole file.** `datatypes.configuration.validation.problems(config)` reports, in the **Checks** list:
-   the configuration class's `unknown_keys` (nested and per-radio typos), every
-   value `schema.value_problems()` rejects (wrong types or ranges in a manually edited
-   file, which the form also outlines when shown), per-channel lists whose length
-   differs from the radio's channel count, BIOPAC label counts that differ from the
-   enabled inputs, unknown block types, duplicate experiment blocks and USRP groups
-   without radios.
+1. **While typing**, `SettingValidator` rejects text of the wrong kind. An incomplete number or one outside the valid range can remain in the field while you edit it.
+2. **On commit**, `parse_setting` parses the value and checks `Setting.problem()` before `set_path` writes it.
+3. **For the whole study**, `validation.problems()` checks the block types, unknown keys, ranges and combinations. Examples include two Experiment blocks, a per-channel gain list of the wrong length, a BIOPAC label count that differs from its enabled inputs, and a USRP group without radios. The Editor shows these in **Checks**.
 
 ### Relationship to the Monitor's Configure dialog
 
-The Monitor's `ui.config_editor.ConfigurationEditor` subclasses `BviEditor`. It uses the same form and validation rules and adds an **Apply** action. The dialog compares the edited file with the session configuration, sends supported changes to the Monitor and lists changes deferred until the configuration is reloaded. For example, changing the display duration updates the plots, while adding a device group changes the setup for the next session.
+The Monitor's `ConfigurationEditor` subclasses `BviEditor` and adds **Apply**. It compares the edited settings against the session, applies what it can (such as a display change) and lists what needs the configuration to be reloaded (such as a new device group). Both apps use `dumps_bvi` when writing the file.
 
-## Wiring
+## Every key
 
-| Piece | Where |
-| --- | --- |
-| Role | `launcher.CLIENT_ROLES` (`editor`), `run_client`; needs no server. |
-| Console script | `bioview-editor = "bioview.launcher:main_editor"` in `pyproject.toml`. |
-| Import layer | Beside the other apps in the import-linter `layers` contract. |
-| Desktop id | `assets.DESKTOP_NAMES["editor"] = "org.bioview.BioView.Editor"`. |
-| Installers | `installer/build.toml` `[[roles]]` (macOS launcher apps are generated from it); Windows Start-menu shortcut and the `.bvi` **Edit** verb in `setup.iss`; Flatpak `org.bioview.BioView.Editor.desktop` with `MimeType=application/x-bvi`, and the `application/x-bvi` type in `org.bioview.BioView.mime.xml`. |
+Generated by `tools/schema_docs.py` from `datatypes/configuration/schema.py`.
+Dotted keys sit inside a nested object (`calibration.enabled` is
+`"calibration": {"enabled": …}`).
+
+### Experiment (`EXPERIMENT`)
+
+**Recording**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `enable_save` | bool | `false` | Save a recording whenever you press Start. |
+| `save_dir` | folder | — | The folder recordings are saved in. When recording on another computer, this is a folder on that computer. |
+| `file_name` | text | `""` | The recording's file name. If the file already exists, a number is added instead of overwriting it. |
+
+**Plots**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `display_sources` | list of text | `[]` | Signals to plot as soon as the devices start, separated by commas, for example "BIOPAC: ECG, RF: Tx1Rx1". |
+| `display_time_s` | int, between 1 and 30 | `10` | How many seconds of signal each plot shows. |
+| `plot_rows` | int, between 1 and 4 | — | Rows in the plot grid. Leave it empty to fit the signals plotted at start. |
+| `plot_columns` | int, between 1 and 3 | — | Columns in the plot grid. Leave it empty to fit the signals plotted at start. |
+
+**Sound**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `audio_output_device` | text | — | The speaker routine audio plays through. Part of its name is enough. Leave it empty to use the computer's default. |
+
+**Live statistics**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `features.statistics_snr` | bool | `true` | Work out the signal-to-noise ratio of calibration pulses. |
+| `features.statistics_harmonics` | bool | `true` | Find the strongest frequencies in each signal. |
+
+#### Routines (`routines`)
+
+Timed recordings you can start from the Monitor's routine menu. Each one is saved as its own file, named after the recording and the routine.
+
+**Routine**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `label` | text | `""` | The name shown in the routine menu. |
+| `duration` | duration | — | How long it records: seconds (90), or "90s", "3m", "1h" or "2:30". |
+
+**Instruction**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `instruction.type` | choice: `text`, `audio`, `video` | — | What the participant sees or hears while the routine runs. Leave it empty for no instruction. |
+| `instruction.file` | file | `""` | The text, audio or video file to present. A relative path is taken from the folder this file is in. |
+| `instruction.loop` | bool | `false` | Play audio or video again until the routine ends. |
+| `instruction.font_size` | int, between 6 and 200 | `28` | Text size for text instructions. |
+| `instruction.per_line_duration` | duration | — | Show text one line at a time, each for this long. Leave it empty to show the whole text at once. |
+| `instruction.words_per_minute` | int, between 30 and 400 | — | Read the text as a teleprompter: the word to speak is highlighted at this pace. Takes the place of the time per line. |
+| `instruction.output_device` | text | — | Speaker for this routine only, if it should differ from the experiment's. |
+
+### USRP radios (`USRP`)
+
+**Signal**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `signal_scheme` | choice: `cw`, `fmcw`, `pulsed_doppler` | `"cw"` | What the radios transmit: a steady tone (cw), repeating chirps (fmcw) or short pulses (pulsed_doppler). |
+| `sample_rate` | number, more than 0 | `1000000` | Samples per second on each channel. |
+| `carrier_freq` | number, more than 0 | `900000000` | The centre frequency, in Hz. |
+| `rx_bandwidth_hz` | number, more than 0 | `5000000` | The receivers' analog filter width, in Hz, set on every radio so recordings match across radios. Radios with a fixed filter keep their own. |
+| `components` | list of choice: `amplitude`, `phase` | `["amplitude"]` | What to plot for each transmitter–receiver pair: amplitude, phase or both. |
+
+**Recording**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `save_downsample_factor` | int, at least 1 | `100` | Data saved to disk is downsampled by this factor, i.e. saving is done at Sample Rate / this value. |
+| `display_downsample_factor` | int, at least 1 | `10` | Recorded data is downsampled by this factor for live display, i.e. live display is done at Recording Rate / this value. |
+| `save_both_components` | bool | `true` | Record amplitude and phase for every pair, even if only amplitude is plotted. |
+| `save_iq` | bool | `false` | Record the raw I and Q values instead of amplitude and phase. |
+
+**Receive filter** — The filter's width is set for each radio, under Radios.
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `if_filter_type` | choice: `ellip`, `butter` | `"butter"` | The filter design: Butterworth (smoother; the width is its -3 dB band) or elliptic (sharper; the width is its 0.01 dB ripple band, so it passes about three times more). |
+| `if_filter_order` | int, between 1 and 10 | `2` | Higher orders cut off more sharply. |
+
+**Plot filter**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `display_filter_type` | choice: `off`, `low`, `high`, `band` | `"off"` | Smooths what you see on the plots. Recordings are never filtered. |
+| `display_filter_low` | number, more than 0 | `0.5` | Frequencies below this are removed, in Hz. |
+| `display_filter_high` | number, more than 0 | `40.0` | Frequencies above this are removed, in Hz. |
+| `display_filter_order` | int, between 1 and 10 | `3` | Higher orders cut off more sharply. |
+
+**Channel map**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `channel_map.layout` | choice: `full_nxn`, `hybrid_mimo`, `custom` | `"full_nxn"` | full_nxn measures every transmitter with every receiver. hybrid_mimo measures only the channels below. custom measures only the pairs you list under Custom pairs. |
+| `channel_map.mimo.tx_global` | list of int, at least 0 | — | For hybrid_mimo: the transmitters to measure. Channels are counted across every radio in the group, starting from 0. |
+| `channel_map.mimo.rx_global` | list of int, at least 0 | — | For hybrid_mimo: the receivers to measure. Channels are counted across every radio in the group, starting from 0. |
+
+**Calibration pulses**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `calibration.enabled` | bool | `false` | Send bursts of calibration pulses. |
+| `calibration.shape` | choice: `triangle`, `sawtooth`, `rectangle` | `"triangle"` | The shape of each pulse. |
+| `calibration.num_pulses` | int, at least 1 | `5` | Pulses in each burst. |
+| `calibration.pulse_duration_s` | number, more than 0 | `0.1` | How long one pulse lasts, in seconds. |
+| `calibration.packet_spacing_s` | number, more than 0 | `1.0` | Time from the start of one burst to the start of the next, in seconds. |
+| `calibration.envelope_freq_hz` | number, more than 0 | `10.0` | Pulses per second. Only used when the pulse length is not set. |
+| `calibration.modulation_depth` | number, between 0 and 1 | `0.2` | How strongly the pulses change the signal, from 0 to 1. |
+| `calibration.envelope_offset` | number | `0.0` | A constant added to the pulse shape. |
+| `calibration.inject_channels` | list of int, at least 0 | `[0]` | The transmitters that send pulses. Channels are counted across every radio in the group, starting from 0. |
+| `calibration.record_reference` | bool | `true` | Plot and record the pulse shape itself, as a reference signal. |
+
+**DPIC balancing**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `dpic_balance.auto_on_start` | bool | `false` | Balance every time you press Start. |
+| `dpic_balance.time_budget_s` | number, more than 0 | `120.0` | The longest a balance may take, in seconds. |
+| `dpic_balance.amplitude_target` | number, between 0 and 1 | `0.5` | The signal level gains are adjusted towards, from 0 to 1. |
+| `dpic_balance.amplitude_tolerance` | number, between 0 and 1 | `0.05` | How close to the target is close enough. |
+| `dpic_balance.coarse_phase_step_deg` | number, more than 0 | `6.0` | Phase step of the first, coarse search, in degrees. |
+| `dpic_balance.coarse_amplitude_step` | number, more than 0 | `0.05` | Amplitude step of the coarse search. |
+| `dpic_balance.coarse_probe_amplitude` | number, between 0 and 1 | `0.1` | Amplitude used while searching for the phase. |
+| `dpic_balance.phase_step_deg` | number, more than 0 | `0.2` | Phase step of the fine search, in degrees. |
+| `dpic_balance.amplitude_step` | number, more than 0 | `0.001` | Amplitude step of the fine search. |
+| `dpic_balance.max_amplitude` | number, between 0 and 1 | `1.0` | The strongest cancelling signal to try, from 0 to 1. |
+| `dpic_balance.parallel_devices` | bool | `true` | Balance loops on different radios at the same time. |
+| `dpic_balance.settle_time_s` | number, at least 0 | `0.02` | Pause after each change before measuring, in seconds. |
+| `dpic_balance.coarse_settle_time_s` | number, at least 0 | `0.2` | Time spent on each coarse step, in seconds. |
+| `dpic_balance.fine_settle_time_s` | number, at least 0 | `0.1` | Time spent on each fine step, in seconds. |
+| `dpic_balance.stage_settle_time_s` | number, at least 0 | `0.5` | Pause after each search stage, in seconds. |
+| `dpic_balance.gain_step_db` | number, more than 0 | `1.0` | How much gains change per step, in dB. |
+| `dpic_balance.gain_settle_time_s` | number, at least 0 | `0.25` | Pause after each gain change, in seconds. |
+| `dpic_balance.max_gain_steps` | int, at least 0 | `60` | The most gain steps to try before giving up. |
+| `dpic_balance.read_timeout_s` | number, at least 0 | `0.0` | The shortest time to wait for a fresh measurement, in seconds. |
+
+**FMCW chirps** — Used when the signal is "fmcw".
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `fmcw.chirp_start_hz` | number, more than 0 | `50000` | Where each chirp starts, in Hz above the carrier. |
+| `fmcw.chirp_end_hz` | number, more than 0 | `150000` | Where each chirp ends, in Hz above the carrier. |
+| `fmcw.chirp_duration_s` | number, more than 0 | `0.001` | How long each chirp lasts, in seconds. |
+| `fmcw.idle_time_s` | number, more than 0 | `0.001` | Silence between chirps, in seconds. |
+
+**Pulsed Doppler** — Used when the signal is "pulsed_doppler".
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `pulsed_doppler.pulse_width_s` | number, more than 0 | `1e-05` | How long each pulse lasts, in seconds. |
+| `pulsed_doppler.pulse_repetition_interval_s` | number, more than 0 | `0.001` | Time from one pulse to the next, in seconds. |
+| `pulsed_doppler.doppler_if_hz` | number, more than 0 | `100000` | The offset the pulses are sent at, in Hz. |
+
+**Every radio** — Settings shared by every radio. A radio's own setting takes priority.
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `rx_antenna` | text | — | The receive port, such as "RX2". Leave it empty for RX2. |
+| `tx_antenna` | text | — | The transmit port, such as "TX/RX". Leave it empty for TX/RX. |
+| `device_args` | text | — | Extra options passed to UHD, such as "num_recv_frames=1024". Separate several with commas. |
+| `clock` | choice: `internal`, `external`, `gpsdo` | `"internal"` | Where the radio gets its 10 MHz reference. Use "external" when one radio transmits and another receives, so they stay in step. |
+| `pps` | choice: `internal`, `external`, `gpsdo` | `"internal"` | Where the radio gets its once-a-second timing pulse. "external" lines up several radios exactly. |
+| `cpu_format` | text | `"fc32"` | The sample format used on this computer. |
+| `wire_format` | text | `"sc16"` | The sample format sent over the cable. |
+
+#### Radios (`hardware`)
+
+The radios in this group. Their channels are numbered one after another, in this order.
+
+**Channels**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `serial` | text | — | The radio's serial number. Only needed if this computer does not know the radio by its name yet. |
+| `tx_channels` | list of int, at least 0 | — | Which transmit channels to use, starting from 0. Leave it empty to use the radio model's usual value. |
+| `rx_channels` | list of int, at least 0 | — | Which receive channels to use, starting from 0. Leave it empty to use the radio model's usual value. |
+
+**Levels per channel**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `if_freq` | list of number, at least 0 | — | Each transmitter's offset from the carrier, in Hz, one per transmit channel. Give each transmitter its own. Leave it empty for 10 %, 15 %, 20 % … of the sample rate. |
+| `if_filter_bw` | list of number, at least 1 | `5000` | How wide the receive filter around each transmitter's offset is, in Hz. |
+| `tx_gain` | list of number, at least 0 | — | Transmit gain for each channel, in dB. Leave it empty to use the radio model's usual value. |
+| `rx_gain` | list of number, at least 0 | — | Receive gain for each channel, in dB. Leave it empty to use the radio model's usual value. |
+| `tx_amplitude` | list of number, between 0 and 1 | — | Transmit level for each channel, from 0 to 1. Leave it empty for full level. |
+| `tx_phase` | list of number, between -360 and 360 | — | Transmit phase for each channel, in degrees. Leave it empty for 0. |
+
+**Ports and timing**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `rx_antenna` | text | — | The receive port, such as "RX2". Leave it empty for RX2. |
+| `tx_antenna` | text | — | The transmit port, such as "TX/RX". Leave it empty for TX/RX. |
+| `rx_subdev` | text | — | UHD's name for the receive front ends. Leave it empty to use the radio model's usual value. |
+| `tx_subdev` | text | — | UHD's name for the transmit front ends. Leave it empty to use the radio model's usual value. |
+| `device_args` | text | — | Extra options passed to UHD, such as "num_recv_frames=1024". Separate several with commas. |
+| `clock` | choice: `internal`, `external`, `gpsdo` | `"internal"` | Where the radio gets its 10 MHz reference. Use "external" when one radio transmits and another receives, so they stay in step. |
+| `pps` | choice: `internal`, `external`, `gpsdo` | `"internal"` | Where the radio gets its once-a-second timing pulse. "external" lines up several radios exactly. |
+
+#### DPIC loops (`channel_map.dpic`)
+
+Each loop uses one transmitter to cancel another's leakage into a receiver. The cancelling transmitter stops being plotted. Channels are counted across every radio in the group, starting from 0.
+
+**Loop**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `inject_tx` | int, at least 0 | — | The transmitter that cancels. |
+| `measure_tx` | int, at least 0 | — | The transmitter being cancelled. |
+| `measure_rx` | int, at least 0 | — | The receiver it is cancelled at. |
+
+#### Custom pairs (`channel_map.pairs`)
+
+The transmitter–receiver pairs to measure when the layout is "custom". Channels are counted across every radio in the group, starting from 0.
+
+**Pair**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `tx` | int, at least 0 | — | The transmitter. |
+| `rx` | int, at least 0 | — | The receiver. |
+| `label` | text | — | The name to plot it under. Leave it empty for names like "Tx1Rx1". |
+
+### BIOPAC unit (`BIOPAC`)
+
+**Unit**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `model` | choice: `MP36`, `MP150`, `MP160` | `"MP36"` | Your BIOPAC model. |
+| `connection_type` | choice: `10`, `11` | — | How the unit is connected. Leave it empty for the model's usual connection. |
+| `port` | text | `"auto"` | "auto" to find the unit, a port such as "COM3", or its IP address. |
+| `mpdev_path` | file | — | Where mpdev.dll is, if Windows cannot find it by itself. |
+| `device_code` | int, at least 0 | — | BIOPAC's code for your unit. Only set this if the unit will not connect otherwise. |
+
+**Channels**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `sample_rate` | number, more than 0 | `1000` | Samples per second. |
+| `channels` | list of int, between 0 and 1 | `[1, 1, 1, 1]` | One entry per input: 1 to record it, 0 to skip it. |
+| `labels` | list of text | — | Names for the inputs you record, in order. Leave it empty for Ch1, Ch2 … |
+
+**Advanced**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `save_downsample_factor` | int, at least 1 | `1` | Recordings keep one sample in this many. |
+| `display_downsample_factor` | int, at least 1 | `10` | How many samples are collected before the plots update. |
+| `latency_s` | number, at least 0 | `0.0` | The unit's measured delay, in seconds, taken off every timestamp. |
+
+### Microphone (`MICROPHONE`)
+
+**Input**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `device` | number or text | `"default"` | "default", or part of the input's name, such as "headset". |
+| `sample_rate` | number, more than 0 | `16000` | Samples per second. If the input cannot do this, the nearest rate it can do is used. |
+| `channels` | int, at least 1 | `1` | How many channels to record. |
+| `gain` | number, more than 0 | `1.0` | Makes the signal louder (above 1) or quieter (below 1). |
+| `labels` | list of text | — | Channel names. Leave it empty for Audio, or Audio1, Audio2 … |
+
+**Advanced**
+
+| Key | Kind | Default | Meaning |
+| --- | --- | --- | --- |
+| `frames_per_read` | int, at least 0 | `0` | Samples collected per read. 0 means a tenth of a second. |

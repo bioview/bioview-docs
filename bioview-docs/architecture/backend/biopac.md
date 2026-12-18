@@ -1,6 +1,6 @@
 # BIOPAC backend
 
-`BIOPACBackend` streams packed analog scans using BIOPAC Hardware API (BHAPI) and assigns source names and timestamps before forwarding chunks. See [BIOPAC setup](../devices/biopac.md) for driver installation and wiring.
+`BIOPACBackend` streams packed analog scans using BIOPAC Hardware API (BHAPI) and assigns source names and timestamps before forwarding chunks. See [BIOPAC setup](../../devices/biopac.md) for driver installation and wiring.
 
 ## Sources
 
@@ -10,7 +10,7 @@ Every acquired sample reaches the display, so the **display rate is the sample r
 
 ## Timing
 
-With the daemon running, the MP unit's own clock paces the samples, so sample *n* is stamped *offset + n / fs* on the host's clock. A read can reach the host late but never early, so the offset is the smallest *arrival − samples read / fs* seen so far; a read that stalls behind a busy host therefore moves no stamps. The offset may rise by at most 100 µs per second, which follows a unit whose crystal runs slower than the host's. When polling, each chunk is stamped with the host's clock when it arrives, less the chunk's own length. The timestamp does not account for fixed delay within the unit or DLL. The timestamp calculation subtracts the configured `latency_s`. See [measuring the delay](../devices/biopac.md#timing).
+With the daemon running, the MP unit's own clock paces the samples, so sample *n* is stamped *offset + n / fs* on the host's clock. A read can reach the host late but never early, so the offset is the smallest *arrival − samples read / fs* seen so far; a read that stalls behind a busy host therefore moves no stamps. The offset may rise by at most 100 µs per second, which follows a unit whose crystal runs slower than the host's. When polling, each chunk is stamped with the host's clock when it arrives, less the chunk's own length. The timestamp does not account for fixed delay within the unit or DLL. The timestamp calculation subtracts the configured `latency_s`. See [measuring the delay](../../devices/biopac.md#timing).
 
 ## Acquisition: daemon versus polling
 

@@ -1,24 +1,26 @@
 # TCP messages and framing
 
-If you're writing a client, open a control connection for commands and JSON replies (port 8998 by default). Use the server's advertised data port for display chunks (normally 8999). Each socket has its own framing, so read the length field before interpreting the payload.
+To write a client, use the control socket for commands and replies (8998 by default) and the advertised data port for display samples (normally 8999). Read the length prefix first so you know how much to read from each TCP stream.
 
 | Connection | Frame, in transmission order |
 | --- | --- |
 | Control | 4-byte big-endian payload length, then the JSON payload |
 | Display | 4-byte big-endian payload length, 4-byte big-endian header length, JSON header, then sample bytes |
 
+For display frames, the payload length includes the header-length field, JSON and sample bytes.
+
 ## Commands
 
-Send the enum name as text. For example, a client sends `START_STREAMING` by name, so it doesn't need to know the Python enum's numeric value.
+Send the enum name as text, such as `START_STREAMING`.
 
 | Command | Purpose |
 | --- | --- |
-| `DISCOVER_SERVERS` | Server self-description: hostname, ip, version, live client count, advertised data sources. Also the handshake a client uses to tell a BioView server apart from any other listener on the port. |
-| `CONNECT_SERVER` | Introduce a window as BioView, by protocol name and version; answered with `CONNECTED` and the server's details, or `ERROR` saying why not. |
+| `DISCOVER_SERVERS` | Identify the server and get its address, version, client count and sources. |
+| `CONNECT_SERVER` | Open a session. The server replies `CONNECTED` or returns the reason for refusal in `ERROR`. |
 | `DISCONNECT_SERVER` | Leave. |
 | `SHUTDOWN_SERVER` | Ask the server to exit; answered only for a client on the server's own machine. The last window to close sends it to a server it spawned. |
 | `DISCOVER_DEVICES` | Resolve the device *groups* declared in a loaded configuration against what is attached. |
-| `LIST_DEVICES` | Config-free enumeration of everything attached right now, plus each backend's editable-property schema. What the Configurator asks. |
+| `LIST_DEVICES` | List attached devices and their editable properties without loading a study. |
 | `SET_DEVICE_CONFIG` | Apply a Configurator edit to one device. |
 | `INITIALIZE_DEVICES` | Bring the configured device groups up. |
 | `START_STREAMING` / `STOP_STREAMING` | Start and pause acquisition across every initialized device. A successful start names the file being recorded (`recording`, a path on the server) and lists `warnings` about it, such as a save folder the server does not have. |
@@ -64,9 +66,7 @@ All of these live in `bioview.constants.network`.
 | `DEVICE_ACTION_POLL_INTERVAL_S` | 0.5 s | Interval between action status requests. Each action advertises its own timeout. |
 | `SESSION_TEARDOWN_TIMEOUT` | 10 s | Stopping a run and leaving the server when a window closes. |
 
-If Start stalls, the server has its own shorter deadline for each device. It starts them concurrently and allows 5 seconds for Start or 15 seconds for Stop. You can therefore get an error naming the unresponsive device before the client's 45-second wait runs out. Normally Start resumes workers that were set up during initialization.
-
-Most of a radio's startup work happens at Initialize. USB enumeration, FPGA and CODEC bring-up, and clock locking account for the longer `INIT_TIMEOUT_USRP`.
+A Start timeout can come from either side. The client waits up to 45 seconds for the server, while the server gives each backend 5 seconds for Start and 15 for Stop. Most radio startup work happens at Initialize, including USB enumeration, FPGA and CODEC bring-up, and clock locking.
 
 ## The handshake
 
@@ -82,6 +82,4 @@ A `DataSource` addresses one physical stream:
 {"group_id": "BIOPAC", "channel": 0, "label": "Ch1", "display_rate": 1000.0}
 ```
 
-Identity is `(group_id, channel)`. `label` is a display name that can change
-freely, so it is excluded from equality and hashing — sources are used as dict
-keys for routing. The UI name is `"<group_id>: <label>"`.
+Use `(group_id, channel)` to identify a source. The UI shows `<group_id>: <label>`, and the label can change without changing the source's identity.

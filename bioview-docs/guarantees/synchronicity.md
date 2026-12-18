@@ -6,7 +6,7 @@ BioView places every device on one recording timeline while preserving its saved
 
 A backend declares its saved sampling rate and submits two values with each block of samples. `sample_idx` counts the first sample in the block, in saved samples per channel. `t_wall` gives the acquisition time of that sample in Unix seconds. For example, a 100-sample block at 1 kHz spans 100 ms. Stamping its arrival as its first sample's time would assign the block's entire acquisition delay to the signal.
 
-The writer uses these fields to place chunks relative to `t0` and preserve gaps. A new instrument uses the same writer and has no need to coordinate with other backends. Its hardware-specific job is to establish the relationship between its sample clock and the acquisition computer's clock. See [Adding a Device Backend](../architecture/adding-a-backend.md#deliver-a-chunk).
+The writer uses these fields to place chunks relative to `t0` and preserve gaps. A new instrument uses the same writer and has no need to coordinate with other backends. Its hardware-specific job is to establish the relationship between its sample clock and the acquisition computer's clock. See [Adding a Device Backend](../architecture/backend/adding-a-backend.md#stream-data).
 
 | Backend | Source of the first-sample time |
 | --- | --- |

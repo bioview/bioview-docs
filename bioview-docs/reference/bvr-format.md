@@ -1,8 +1,6 @@
 # Recording file format (.bvr)
 
-Open a `.bvr` and you have the samples, the settings used to collect them and the timing needed to compare devices. The binary file starts with the magic bytes `BVR3` and identifies the format as `bioview-raw`. The server writes one file for the whole run.
-
-Use the saved sample rate when you build a time axis. For USRP and BIOPAC it's `sample_rate / save_downsample_factor`. For a microphone it's the rate agreed with the device. The Monitor gets a separate display stream.
+A `.bvr` holds the samples, settings and timing for one run. The server writes one file with separate records for each device. If you're building a time axis, use the saved rate `fs` in each device's header.
 
 ## Layout
 
@@ -18,22 +16,11 @@ Use the saved sample rate when you build a time axis. For USRP and BIOPAC it's `
 [magic "BVRMETA1" (8 bytes)]
 ```
 
-If you're writing a reader, check the magic and length at the end of the file to find the trailer. Sample records occupy the region between the header and trailer. This lets the writer keep adding samples as they arrive and write the trailer once when the run closes.
-
-After an interrupted write, the reader needs a valid header and can recover
-samples through the last complete record. Samples awaiting a write can be lost.
-A missing trailer also means there is no recorded end time, annotation list or
-parameter-change history. See [Integrity](../guarantees/integrity.md#what-survives-a-crash).
+The header identifies the file as `bioview-raw`. Read the final magic and length to locate the trailer. If a run was interrupted, a valid header lets the reader open every complete record it can find. Without the trailer, end time, annotations and parameter history may be missing. [What survives a crash](../guarantees/integrity.md#what-survives-a-crash)
 
 ## Why records, not one matrix
 
-Suppose your USRP saves five rows at 10 kHz and your BIOPAC saves two at 1 kHz. A single sample matrix would require you to pick one rate for all seven rows. A `.bvr` keeps the chunks from each device at its own rate and marks which device produced each one.
-
-??? note "Earlier format"
-
-    `bioview-raw-v2` described one width for all devices. The current format
-    stores each device separately so channels with different rates do not need
-    to be resampled into a common matrix.
+Say your USRP saves at 10 kHz and your BIOPAC saves at 1 kHz. Each chunk identifies its device, so both rates can stay intact in one file.
 
 ## Header
 
@@ -68,34 +55,19 @@ holds `2 * n_rows` rows. The device's header entry names the two components in
 `pair`: a USRP group saves `["amplitude", "phase"]` by default and `["I", "Q"]`
 with `save_iq`.
 
-When you see a break in a signal, the sample index tells you how many counted samples are missing. When you compare two instruments, look at the wall-clock offset of each chunk.
+For a gap, compare `sample_idx` with `prev_sample_idx + prev_n_samples` for the same device. A positive difference counts missing samples after the acquisition counter advanced. A loss that happened earlier, such as a PortAudio overflow, can show up only in the logs.
 
-* **`sample_idx` is exact.** A record is contiguous with the previous one from
-  the same device iff `sample_idx == prev_sample_idx + prev_n_samples`. Any
-  positive difference identifies missing samples counted by the acquisition
-  path. Loss before that counter advances, such as an audio capture overflow,
-  requires separate driver diagnostics.
-* **`t_offset_us` is wall clock.** It aligns devices against each other, and
-  comparing it against `sample_idx / fs` catches a device that cannot achieve
-  its configured rate. The stamp describes the chunk's first sample. Its
-  derivation depends on the backend: USRP uses radio timing, BIOPAC estimates
-  a sample-clock mapping, and audio uses PortAudio capture timing or a latency
-  estimate. It is not simply the time the chunk reached the server.
+To align devices, use `t_offset_us`, the first sample's acquisition time relative to `t0`. Comparing it with `sample_idx / fs` can reveal a rate mismatch or drift. See [how each backend timestamps samples](../guarantees/synchronicity.md#what-a-backend-supplies).
 
 ## One window for every device
 
-The server starts device groups concurrently, then sets `t0` after every
-group reports a successful start. The writer trims earlier samples. Retained
-samples lie on each device's own sampling grid, so their first timestamps need
-not be identical.
+Once every group starts, the server sets `t0` and the writer trims earlier samples. Each device keeps its own sampling grid, so the first retained samples can have different timestamps.
 
 --8<-- "includes/diagrams/recording-window.html"
 
 When you press **Stop**, the server picks an end time before pausing the groups. It waits up to the recording-end timeout for groups already sending samples to reach that time. The writer counts the samples it cuts outside the window as `trimmed_samples`. A group that stops sending early can leave a shorter trace, and the server logs a warning.
 
-A fixed-length routine sets the requested end to `t0 + duration` and a per-device
-sample budget of `round(duration × fs)`. The budget limits saved samples;
-it does not restore missing data or correct physical clock drift.
+A timed routine sets the end to `t0 + duration` and caps each device at `round(duration × fs)` saved samples per row. Missing samples still leave gaps.
 
 ## Trailer
 
@@ -111,24 +83,13 @@ Written when the recording closes:
 * `Annotations` — user events: every "Mark Event" annotation, each at an
   `offset_us`. A blank one is stored as `Event N`.
 
-Annotations reach the file over the wire: the client sends `MARK_EVENT`, since
-the recording lives on the server. Parameter changes need no message — the
-server already sees them when it applies them.
+The server adds annotations when it receives `MARK_EVENT` and logs parameter changes as it applies them.
 
 ## Processed recordings
 
-The Viewer's **Save processed** writes a new `.bvr` with the preprocessing
-chain applied to every channel of every device, not just the plotted ones. It is
-the same format, with these differences:
+**Save processed** writes a new `.bvr` using the chain on every channel. It processes contiguous segments separately and preserves the gaps. The header records the source file, the applied chain and each device's resulting `fs`.
 
-* every row holds the processed samples, and each device's `fs` is its rate
-  *after* the chain (a downsampling stage lowers it);
-* the header gains a `processing` section naming the chain that was applied and
-  the file it came from, so a derived recording is never mistaken for a raw one;
-* each unbroken stretch is processed on its own, and the gaps between
-  stretches are kept.
-
-A 60 Hz band-pass will work on a 2 kHz recording, but it's above Nyquist if the device saved at 100 Hz. For a device with incompatible settings, the Viewer copies its original samples to the new file, preserves its rate and records the reason in its header entry. The Viewer lists the affected device after saving. Your original recording is still available.
+If a setting is incompatible with a device's rate (say a 60 Hz filter on data saved at 100 Hz), the Viewer copies that device's original rows and rate into the output. It records the reason in the device header and reports the affected device after saving.
 
 ## Reading one
 

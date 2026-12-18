@@ -1,12 +1,12 @@
-# Application Launch and Lifetime
+# Application Lifetimes
 
-Open a `.bvi` and BioView brings up the Monitor with your study loaded. Open a `.bvr` and you get the Viewer. The slightly less obvious part is what happens when you open the Monitor or Configurator. Both look for an acquisition server on this computer first, so opening another window usually means sharing the one you already have.
+BioView clients (monitor and configurator) usually launch with a concurrent BioView server in the background if an existing server is not detected, i.e. you can have 5 different windows and they will all share the same server. With Viewer, it is much simpler since there is no server needed to be launched (the primary purpose being interfacing with devices). 
 
 --8<-- "includes/diagrams/launch-routing.html"
 
 ## Entry points
 
-If you're launching from a terminal, use the app's own command or pass `--role` to `bioview`. The app commands set that role for you. For example, `bioview-editor study.bvi` opens the file for editing, even though double-clicking it opens the Monitor.
+From a terminal, use the app's command or pass `--role` to `bioview`. For example, `bioview-editor study.bvi` opens the study for editing.
 
 ```bash
 bioview study.bvi
@@ -18,33 +18,15 @@ bioview-server-app
 bioview-server
 ```
 
-Use `bioview-server-app` if you want a window with controls for the server, or `bioview-server` to run it directly in a terminal. See [Remote Recordings](../apps/remote.md) if the instruments are on another computer. In an installer build, the app can start a headless server by running the same bundled executable with `--role server`.
-
-## One shared server
-
-When the Monitor or Configurator opens, its launcher sends a discovery request to the local control port (8998 by default). A BioView reply tells it which server to use, including the port for display data. If there's no reply, the launcher starts a headless child process and tries discovery again. The server it starts has idle exit enabled.
+Use `bioview-server-app` if you want a window with controls for the server, or `bioview-server` to run it directly in a terminal. See [Remote Recordings](../apps/remote.md) if the instruments are on another computer. The latter is useful for headless deployments such as Raspberry PIs, etc. All clients are run using a launcher which, at first, probes the local control port to identify the server and its display port. If nothing replies, the launcher starts a headless server and probes again.
 
 --8<-- "includes/launch-lifetime.html"
 
-### If two windows start at once
+If two windows start at once, both launchers can try to start a server. However, since the port numbers are fixed, only one child will really bind the ports. The other child's launcher will then simply check for existing servers and connect to the one created. If this does not happen, that's a bug and should be [reported](../contributing/reporting.md)
 
-Both launchers can try to start a server. Only one child can bind the ports. If a child exits during startup, its launcher checks for the other server before trying to spawn again. If that retry also fails to find a server, you'll get a startup dialog with directions to Bug Reporter.
+This leaves us with a fun problem: when do we close the server? Well, we ensure that servers have a keep-alive mechanism built into them. This lets us ensure that servers are closed after a timeout in case all clients connected to it are closed through a crash. This gives it time to stay up while another window is connecting which is kinda useful in practice. For controlled closures, the launcher stops providing the server its heartbeat ping and asks the server to release it. The server will attempt to do so and return the remaining window and client counts. If the server started the client and client counts are down to zero, it will shut down. If not, it will wait for a bit, similar to how the crash scenario works, and eventually exit if no client connects to it.
 
-## Keeping the server alive
-
-Suppose you open the Monitor and leave the file picker up while you go find your `.bvi`. There may be no client connection yet, but your window still needs the server. The discovery request gives the server a token for this window, called a **claim**. The launcher renews it every five seconds from a thread outside Qt, so a busy interface can keep its claim. A discovery request without a token, like a network scan, leaves no claim.
-
-If the window crashes, the claim expires after three heartbeat intervals. An auto-started server waits 20 more seconds once it has no live claims or connected clients. That gives it time to stay up while another window is connecting.
-
-## Shutting the server down
-
-When a window closes, it stops sending heartbeats and releases its claim. The same request asks the server how many claims and client connections are left. The launcher can stop the server immediately if it started that process and both counts are zero. If the server doesn't reply or another window still needs it, the launcher leaves it running. The idle timer handles cleanup for auto-started servers. A separately started server follows its own idle-exit settings.
-
-## Recovering from a lost connection
-
-If the connection drops unexpectedly, the client can try connecting again. If you pressed **Disconnect** yourself, you'll need to connect again from the server selector.
-
-If your local server goes away, the Monitor clears its old device state and can offer to start a replacement. You'll need to initialize the devices again before recording. If the interrupted file has a readable header, the Viewer can open it through the last complete record. See [what survives a crash](../guarantees/integrity.md#what-survives-a-crash).
+Now, if a server connection goes away, clients clear their old device states and can offer to start a replacement. For Monitor, this means that you'll need to initialize the devices again before recording.
 
 ## Server logs
 

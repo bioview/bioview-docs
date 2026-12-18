@@ -1,6 +1,6 @@
 # Microphone backend
 
-To enable audio input, `MicrophoneBackend` relies upon Python's `sounddevice` module which bases itself on OS-native calls for acquiring data. It emits one row per input channel and the same negotiated sample rate is used for both saving and display throughout BioView, without downsampling. See [microphone setup](../devices/microphone.md) for selecting an input and [configuration](configuration.md#microphone-microphone) for keys and defaults.
+To enable audio input, `MicrophoneBackend` relies upon Python's `sounddevice` module which bases itself on OS-native calls for acquiring data. It emits one row per input channel and the same negotiated sample rate is used for both saving and display throughout BioView, without downsampling. See [microphone setup](../../devices/microphone.md) for selecting an input and [configuration](../../reference/bvi-schema.md#microphone-microphone) for keys and defaults.
 
 BioView makes a best effort to skip loopback devices and test audio inputs by opening streams before rejecting specified sources but a misconfiguration can genuinely happen if the user so desires. To ensure audio device is working, BioView tries to detect silences by applying a gain, and comparing each chunk's peak absolute amplitude with a floor of `1e-6`. It logs one warning after five seconds below the threshold and resets the detector when a chunk exceeds it.
 
@@ -47,7 +47,7 @@ If the host overflows or a chunk is lost before conversion, look for a capture-l
 
 If a converted chunk is dropped by the save queue, its sample indices have
 already been counted. The writer can detect that loss as a gap. See
-[the streaming path](../architecture/streaming.md#bounded-queues-and-drop-policy).
+[the streaming path](../streaming.md#bounded-queues-and-drop-policy).
 
 ## Display cost
 
