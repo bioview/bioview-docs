@@ -1,6 +1,6 @@
 # Microphone backend
 
-A stereo input gives you two rows, one per channel. `MicrophoneBackend` opens the input through PortAudio using `sounddevice`, and the acquisition worker delivers those rows to both the recorder and the Monitor at the rate the device accepts. If you're trying to choose an input, start with the setup guide. [Microphone setup](../guide/devices/microphone.md)
+A stereo input gives you two rows, one per channel. `MicrophoneBackend` opens the input through PortAudio using `sounddevice`, and the acquisition worker delivers those rows to both the recorder and the Monitor at the rate the device accepts. If you're trying to choose an input, start with the setup guide. [Microphone setup](../devices/microphone.md)
 
 ## Configuration
 

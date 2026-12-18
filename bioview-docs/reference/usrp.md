@@ -1,6 +1,6 @@
 # USRP backend
 
-If you put two Ettus radios in a group, the Monitor can show their transmit and receive pairs together. `USRPBackend` uses UHD's Python bindings to configure B2xx, N2xx, X3xx and N3xx radios and decides how their physical ports map to rows in a recording. If you're still wiring up the radio, start with the device guide. [USRP setup](../guide/devices/usrp.md)
+If you put two Ettus radios in a group, the Monitor can show their transmit and receive pairs together. `USRPBackend` uses UHD's Python bindings to configure B2xx, N2xx, X3xx and N3xx radios and decides how their physical ports map to rows in a recording. If you're still wiring up the radio, start with the device guide. [USRP setup](../devices/usrp.md)
 
 ## Prerequisites
 
@@ -61,7 +61,7 @@ re-running discovery against a half-cleared cache.
 
 N2xx, X3xx and N3xx radios are found by UHD's UDP broadcast on each of the host's
 networks, so the host needs an address on the radio's subnet; the User Guide's
-[networked radios](../guide/devices/usrp.md#networked-radios) lists the factory
+[networked radios](../devices/usrp.md#networked-radios) lists the factory
 addresses and host settings. UHD sizes frames to the path MTU when a radio opens,
 so jumbo frames need no BioView setting. When discovery finds no radio at all, the
 device status repeats those points.

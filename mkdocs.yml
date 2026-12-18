@@ -169,10 +169,10 @@ nav:
       - Viewer: apps/viewer.md
       - Remote Recordings: apps/remote.md
     - Supported Devices:
-      - guide/devices/index.md
-      - Ettus USRP: guide/devices/usrp.md
-      - BIOPAC MP: guide/devices/biopac.md
-      - Microphone: guide/devices/microphone.md
+      - devices/index.md
+      - Ettus USRP: devices/usrp.md
+      - BIOPAC MP: devices/biopac.md
+      - Microphone: devices/microphone.md
     - License: home/license.md
   - Architecture:
     - architecture/index.md

@@ -1,6 +1,6 @@
 # Adding a device backend
 
-## Currently Supported Backends 
+## Currently Supported Backends
 
 Start with what your device already knows how to do. It can open a connection, configure channels and give you samples. A BioView backend wraps those operations and tells BioView which channel and time each sample belongs to. After that, the Monitor can plot your device and the recorder can save it alongside the others. For a single instrument, the microphone in `src/bioview/server/device/microphone/` is a good place to start.
 

@@ -1,6 +1,6 @@
 # BIOPAC backend
 
-BioView gets BIOPAC samples through the vendor's Windows Hardware API. If the device is plugged in and the server still can't load `mpdev.dll`, point `mpdev_path` at the DLL on the acquisition computer. Once the driver is available, `BIOPACBackend` can read the analog channels you've turned on. [BIOPAC setup](../guide/devices/biopac.md)
+BioView gets BIOPAC samples through the vendor's Windows Hardware API. If the device is plugged in and the server still can't load `mpdev.dll`, point `mpdev_path` at the DLL on the acquisition computer. Once the driver is available, `BIOPACBackend` can read the analog channels you've turned on. [BIOPAC setup](../devices/biopac.md)
 
 ## Sources
 

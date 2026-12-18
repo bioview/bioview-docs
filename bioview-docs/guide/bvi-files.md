@@ -22,7 +22,7 @@ Each device (or group of devices working together) must be specified as its own 
 A few things that may be useful to note -
 
 * The **name** of a block (`MIC` in this example) is user-defined. It identifies the group in plot titles (`RF: Tx1Rx1`), the status bar and the recording.
-* `type` identifies the type of the block. Use `EXPERIMENT` for study-wide settings or choose one of the [supported device types](devices/index.md) for acquisition.
+* `type` identifies the type of the block. Use `EXPERIMENT` for study-wide settings or choose one of the [supported device types](../devices/index.md) for acquisition.
 * You can have several groups of one device type, such as two USRP groups on different frequencies. The exception is Experiment blocks which are limited to one per study configuration.
 
 Be extra careful when editing JSON manually - any invalid keys will not be read and syntax errors may cause subsequent keys to fall back to default values. *Of course, errors will be listed outright in Monitor's logs so you won't be left in the dark.*

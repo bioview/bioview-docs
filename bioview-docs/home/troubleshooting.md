@@ -55,7 +55,7 @@ Check the actual error first; initialization can fail for several reasons.
   that this is the reported cause before changing the system configuration.
   On a managed computer, involve the administrator responsible for that policy.
 
-The [BIOPAC guide](../guide/devices/biopac.md) covers setup and device codes.
+The [BIOPAC guide](../devices/biopac.md) covers setup and device codes.
 
 ### uhd was not found
 
@@ -70,7 +70,7 @@ Python bindings are installed in the same environment as BioView. See
 2. Use the name shown by that Configurator in your `.bvi`. BioView aliases are
    stored per computer, so a name assigned on another machine may not exist here.
 3. For a networked radio, check the host's subnet and UDP connectivity. See
-   [networked radios](../guide/devices/usrp.md#networked-radios).
+   [networked radios](../devices/usrp.md#networked-radios).
 
 ### A USRP refuses to open over its FPGA or firmware
 
@@ -88,7 +88,7 @@ samples than expected, the trace can appear to advance slowly.
 For BIOPAC, check for a warning about the per-sample polling fallback. A Python
 loop and driver call per sample may not keep up at the requested rate. Try a
 lower sample rate or check the Hardware API setup. See
-[BIOPAC timing and performance](../guide/devices/biopac.md#if-the-plot-scrolls-slowly).
+[BIOPAC timing and performance](../devices/biopac.md#if-the-plot-scrolls-slowly).
 
 ### Data drops
 
@@ -119,7 +119,7 @@ number of measurement channels rather than only the plot layout.
 A loopback input such as **Stereo Mix** or **What U Hear** records the computer's
 output, which may include participant instructions. Choose the intended input
 by name in the `.bvi`, then preview the signal before recording. See
-[choosing the input](../guide/devices/microphone.md#choosing-the-input).
+[choosing the input](../devices/microphone.md#choosing-the-input).
 
 ### Spikes in the displayed data
 

@@ -17,7 +17,7 @@ Installing BioView is rather easy... all you really should need to do is [downlo
 
 ### Driver Requirements
 
-Driver requirements depend on which [supported devices](guide/devices/index.md) you plan to use and the operating system on the acquisition computer.
+Driver requirements depend on which [supported devices](devices/index.md) you plan to use and the operating system on the acquisition computer.
 
 | Device Type | Driver Source | Supported Operating Systems |
 | --- | --- | --- |

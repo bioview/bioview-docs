@@ -4,7 +4,7 @@ Choose `signal_scheme` based on what you want the USRP to transmit. In a group w
 
 ## `cw` (default)
 
-Each transmitter emits a continuous tone at its offset from the carrier. For each selected pair, the receive worker filters the signal around that transmitter's intermediate frequency (IF), shifts it to baseband and averages complex samples over each save interval. From this average it derives amplitude and unwrapped phase. See the [two-tone example](../guide/devices/usrp.md#what-gets-recorded).
+Each transmitter emits a continuous tone at its offset from the carrier. For each selected pair, the receive worker filters the signal around that transmitter's intermediate frequency (IF), shifts it to baseband and averages complex samples over each save interval. From this average it derives amplitude and unwrapped phase. See the [two-tone example](../devices/usrp.md#what-gets-recorded).
 
 ```json
 { "signal_scheme": "cw" }

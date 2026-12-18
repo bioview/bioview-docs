@@ -59,7 +59,7 @@ sensing.
 * The radio samples at 1 MHz; `save_downsample_factor: 100` records at 10 kHz and
   `display_downsample_factor: 10` plots at 1 kHz.
 * `components` decides what is **plotted**. Amplitude and phase are both
-  **recorded** for every pair either way (see [USRP](devices/usrp.md#what-gets-recorded)).
+  **recorded** for every pair either way (see [USRP](../devices/usrp.md#what-gets-recorded)).
 
 ### 4×4 MIMO with two B210s
 
