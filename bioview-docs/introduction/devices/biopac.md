@@ -12,7 +12,7 @@ BIOPAC devices are great for recording physiological signals such as ECG and EMG
 
 1. Install the BIOPAC Hardware API.
 2. Make sure `mpdev.dll` can be found: in the BioView folder, on `PATH`, or named with `mpdev_path` in the `.bvi`.
-3. If the DLL or driver will not load, check the reported cause before changing Windows settings. See [Troubleshooting](../home/troubleshooting.md#biopac-device-fails-to-initialize).
+3. If the DLL or driver will not load, check the reported cause before changing Windows settings. See [Troubleshooting](../guide/troubleshooting.md#biopac-device-fails-to-initialize).
 4. Connect the MP36 by USB, or the MP150/MP160 by Ethernet.
 
 ## Usage Example
@@ -62,7 +62,7 @@ BioView has been tested on an MP36. The MP150 and MP160 settings have yet to be 
 
 If an MP150 or MP160 does not connect, set `device_code` and `connection_type`
 from the `MPTYPE` and `MPCOMTYPE` values in BIOPAC's `mpdev.h`, and please
-[report](../contributing/reporting.md) the values that worked.
+[report](../../contributing/reporting.md) the values that worked.
 
 ## If the plot scrolls slowly
 

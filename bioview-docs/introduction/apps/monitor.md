@@ -1,12 +1,12 @@
 # BioView Monitor
 
-![](/assets/monitor-showcase.svg)
+![](../../assets/monitor-showcase.svg)
 
 This is the main interface for controlling and running an experiment. While data can be recorded in a headless manner using only a server, in most cases having the Monitor open is desirable in order to check the signal being acquired and make adjustments to the setup before you actually start recording as well as to monitor the signal during recording. It is also useful for annotating events as they happen during the experiment.
 
 ## Launching
 
-You may launch a monitor instance by either opening the app directly *(at which point it will ask you for a `.bvi` file)* or you can launch it with a specified configuration by double-clicking on a `.bvi` file. As part of launch, a backend [server](/apps/server) will automatically be spawned and connected to. However, you can always select another server (such as another computer on local network) by clicking on the status bar.
+You may launch a monitor instance by either opening the app directly *(at which point it will ask you for a `.bvi` file)* or you can launch it with a specified configuration by double-clicking on a `.bvi` file. As part of launch, a backend [server](../../architecture/server.md) will automatically be spawned and connected to. However, you can always select another server (such as another computer on local network) by clicking on the status bar.
 
 ## Layout
 
@@ -29,7 +29,7 @@ There are 4 broad regions in the interface -
 | **Stop** | Stops streaming, ends the recording and ends a running routine. |
 | **Configure** | Opens the loaded `.bvi` for editing. **Apply** sends supported changes to the current session. **Apply & Save** also writes the file. |
 | **Log** | Opens the [session log](#log). The button counts warnings and errors since you last opened it. |
-| **Mark Event** | Adds a timestamped [annotation](#mark-an-event) to the active recording. |
+| **Mark Event** | Adds a timestamped [annotation](#marking-an-event) to the active recording. |
 
 ### Marking an event
 
@@ -37,7 +37,7 @@ During a recording, you can enter a description (optional) and select **Mark Eve
 
 ### Routines
 
-A routine is basically a fixed time experimental run with similar instructions provided. You can specify these in your BVI files, and they will show up in a drop-down in the command bar. From then on, you can just select a routine from the drop down to run it (of course, after initializing). When run as a routine, files are recorded as `<file name>_<routine>.bvr`, simultaneous instructions are played in the background, and a countdown is shown in the status bar allowing the user to see time elapsed in the routine. See [timed routines](../guarantees/integrity.md#timed-routines) for more information.
+A routine is basically a fixed time experimental run with similar instructions provided. You can specify these in your BVI files, and they will show up in a drop-down in the command bar. From then on, you can just select a routine from the drop down to run it (of course, after initializing). When run as a routine, files are recorded as `<file name>_<routine>.bvr`, simultaneous instructions are played in the background, and a countdown is shown in the status bar allowing the user to see time elapsed in the routine. See [timed routines](../../guarantees/integrity.md#timed-routines) for more information.
 
 ### Log
 
@@ -67,7 +67,7 @@ Expand a group in the sidebar to see its hardware controls. Supported settings, 
 For example, USRP blocks have three sub-tabs -
 
 * **Radio** sets gains, IF amplitude, phase and frequency, sample rate and carrier frequency.
-* **Channels & DPIC** selects the [channel map](../architecture/backend/usrp.md#channel-addressing-and-mimo) and cancellation loops while stopped. **Balance** runs [DPIC](../architecture/backend/usrp.md#configuration-and-controls) while the Monitor remains responsive. **Cancel** ends the search while acquisition continues. **Stop** ends both.
+* **Channels & DPIC** selects the [channel map](../../architecture/backend/usrp.md#channel-addressing-and-mimo) and cancellation loops while stopped. **Balance** runs [DPIC](../../architecture/backend/usrp.md#configuration-and-controls) while the Monitor remains responsive. **Cancel** ends the search while acquisition continues. **Stop** ends both.
 * **Display & Calibration** contains the filter for the live plot and controls for calibration pulses. The display filter leaves the recorded samples untouched.
 
 *This is of course just an example. Other devices will work differently depending on their implementations.*

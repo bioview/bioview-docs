@@ -1,6 +1,6 @@
 # BVI Editor
 
-![The BVI Editor showing the outline, settings and checks](../assets/editor-showcase.svg)
+![The BVI Editor showing the outline, settings and checks](../../assets/editor-showcase.svg)
 
 If you're setting up a study from scratch, open the BVI Editor and start with the Experiment block. You can add devices as blocks and even set up timed routines for repeated experiments. The Editor UI populates with input boxes for editable settings (each of which depends on the device type) and every value input is validated as specified, *which can be rather handy when you're working with two different devices and can't quite remember which settings take a list and which take a string.*
 

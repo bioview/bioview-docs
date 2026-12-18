@@ -1,6 +1,6 @@
 # Configurator
 
-![BioView Configurator displaying discovered devices](../assets/configurator-showcase.svg)
+![BioView Configurator displaying discovered devices](../../assets/configurator-showcase.svg)
 
 Before running a study, take a look in the Configurator to see what devices the acquisition computer can actually find. The UI also lets you rename your devices *(such as to something human-readable like "Chest Sensor" instead of S/N ABCD1234)* and other related configurations *(support for this may vary across each backend)*.
 

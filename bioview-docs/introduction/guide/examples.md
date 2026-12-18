@@ -12,7 +12,7 @@ Pick an example that's close to your setup and open it in the BVI Editor. There 
 
 ### ECG and respiration with a BIOPAC MP36
 
-[Download `ecg_respiration_biopac.bvi`](../examples/ecg_respiration_biopac.bvi){ download }
+[Download `ecg_respiration_biopac.bvi`](../../examples/ecg_respiration_biopac.bvi){ download }
 
 Use this if you're recording ECG and respiration on two inputs at 1 kHz. You can run the baseline or start a paced-breathing routine that shows the participant one line from `paced_breathing.txt` every five seconds.
 
@@ -27,7 +27,7 @@ Use this if you're recording ECG and respiration on two inputs at 1 kHz. You can
 
 ### Speech with a microphone and EMG
 
-[Download `speech_mic_biopac.bvi`](../examples/speech_mic_biopac.bvi){ download }
+[Download `speech_mic_biopac.bvi`](../../examples/speech_mic_biopac.bvi){ download }
 
 A headset microphone recorded beside one BIOPAC EMG channel, with a word list shown
 three seconds per word and an audio story played through the named speakers.
@@ -46,7 +46,7 @@ three seconds per word and an audio story played through the named speakers.
 
 ### Continuous-wave radar with one B210
 
-[Download `cw_radar_single_b210.bvi`](../examples/cw_radar_single_b210.bvi){ download }
+[Download `cw_radar_single_b210.bvi`](../../examples/cw_radar_single_b210.bvi){ download }
 
 One transmit and one receive channel at 915 MHz, plotting both the amplitude and the
 phase of the received tone, the usual starting point for respiration and heartbeat
@@ -63,7 +63,7 @@ sensing.
 
 ### 4×4 MIMO with two B210s
 
-[Download `mimo_two_b210.bvi`](../examples/mimo_two_b210.bvi){ download }
+[Download `mimo_two_b210.bvi`](../../examples/mimo_two_b210.bvi){ download }
 
 Two radios act as one group with four transmitters and four receivers, giving
 sixteen radar sources `Tx1Rx1` … `Tx4Rx4` (plus the calibration reference
@@ -83,7 +83,7 @@ sixteen radar sources `Tx1Rx1` … `Tx4Rx4` (plus the calibration reference
 
 ### Direct-path cancellation (DPIC) on one B210
 
-[Download `dpic_cancellation_b210.bvi`](../examples/dpic_cancellation_b210.bvi){ download }
+[Download `dpic_cancellation_b210.bvi`](../../examples/dpic_cancellation_b210.bvi){ download }
 
 The second transmitter radiates an anti-phase copy of the first, cancelling the
 strong direct leakage into the receiver so small target changes are not swamped.
@@ -97,24 +97,24 @@ strong direct leakage into the receiver so small target changes are not swamped.
 * The cancelling transmitter must use the **same IF** as the one it cancels.
 * `auto_on_start` balances at every Start (up to two minutes, set by
   `time_budget_s`); you can also press **Balance** in the device panel while streaming.
-  See [DPIC](../architecture/backend/usrp.md#direct-path-interference-cancellation-dpic) for how the search works.
+  See [DPIC](../../architecture/backend/usrp.md#direct-path-interference-cancellation-dpic) for how the search works.
 
 ### FMCW chirps
 
-[Download `fmcw_b210.bvi`](../examples/fmcw_b210.bvi){ download }
+[Download `fmcw_b210.bvi`](../../examples/fmcw_b210.bvi){ download }
 
 ```json
 --8<-- "examples/fmcw_b210.bvi"
 ```
 
 The radio repeats a 1 ms chirp from 50 to 450 kHz above the carrier, with 0.5 ms
-of silence between chirps. See [radio waveforms and demodulation](../architecture/backend/usrp.md#radio-waveforms-and-demodulation) for the other modes.
+of silence between chirps. See [radio waveforms and demodulation](../../architecture/backend/usrp.md#radio-waveforms-and-demodulation) for the other modes.
 
 ## Multimodal
 
 ### Radar, BIOPAC and microphone together
 
-[Download `multimodal_radar_biopac_mic.bvi`](../examples/multimodal_radar_biopac_mic.bvi){ download }
+[Download `multimodal_radar_biopac_mic.bvi`](../../examples/multimodal_radar_biopac_mic.bvi){ download }
 
 If you want radar, physiology and audio in a single run, this file puts all three on the same recording timeline and keeps each device's own saved sample rate.
 

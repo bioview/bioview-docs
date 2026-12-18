@@ -10,7 +10,7 @@ The USRP receive workers queue raw buffers per radio and a processing worker ali
 
 A queue holds chunks, which can represent different lengths of time. A raw USRP chunk at the default 1 MS/s, for example, covers roughly 40 ms.
 
-A display frame carries a JSON header and float32 samples. The header lists sources in row order, so the Monitor can match each row to its plot. Float32 cuts the sample payload in half compared with float64. The writer also saves float32 rows, and the reader uses the record flags to handle older float64 recordings. [TCP framing](../reference/protocol.md) · [Recording format](../reference/bvr-format.md)
+A display frame carries a JSON header and float32 samples. The header lists sources in row order, so the Monitor can match each row to its plot. Float32 cuts the sample payload in half compared with float64. The writer also saves float32 rows, and the reader uses the record flags to handle older float64 recordings. [TCP framing](../protocol/protocol.md) · [Recording format](../protocol/bvr-format.md)
 
 ## Bounded queues and drop policy
 
@@ -45,7 +45,7 @@ The server sets `t0` once all participating groups start. The writer trims sampl
 
 --8<-- "includes/diagrams/recording-window.html"
 
-On Stop, the server chooses one end time and waits a bounded interval for active streams to reach it. A stalled group can end early. For a timed routine, the writer accepts at most `round(duration × fs)` samples per device row. [Recording window fields](../reference/bvr-format.md#one-window-for-every-device)
+On Stop, the server chooses one end time and waits a bounded interval for active streams to reach it. A stalled group can end early. For a timed routine, the writer accepts at most `round(duration × fs)` samples per device row. [Recording window fields](../protocol/bvr-format.md#one-window-for-every-device)
 
 ## Display decimation
 

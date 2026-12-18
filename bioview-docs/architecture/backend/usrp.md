@@ -1,14 +1,12 @@
 # USRP backend
 
-You can run one radio or several as a USRP group. `USRPBackend` opens them through UHD, selects Tx/Rx pairs, and gives the Monitor and recorder named rows for each measurement. For drivers and supported models, see [Ettus USRP setup](../../devices/usrp.md).
+The `USRPBackend` is designed to work with groups of physical radios as a single unit, in order to support MIMO by default. These are handled using Ettus' `uhd` API, coupled with the respective Python bindings. A thing to note is that versions must match, i.e. if your installed `uhd` version is not the same as BioView's version, this backend will not load. Further, ensure that `UHD_IMAGES_DIR` is properly set as part of your USRP driver installation since things won't work without proper firmware images to load. For radios that retain their own images, the backend reports firmware mismatches with [recovery instructions](../../introduction/devices/usrp.md#firmware-and-fpga-images).
 
 ## Discovery and initialization
 
-UHD discovery runs under a lock and caches results for one minute. BioView overlays aliases by serial number from `usrp_device_aliases` and resolves names through `usrp_serial_numbers`. Renaming clears the cache. If UHD fails to load, the Configurator gets the reason from `UNAVAILABLE_BACKENDS`.
+UHD discovery runs under a lock and caches results for one minute. BioView overlays aliases by serial number from `usrp_device_aliases` and resolves names through `usrp_serial_numbers`. Renaming a device clears the cache associated with the device. UHD discovers Ethernet radios over UDP and sizes transport frames for the link. You are allowed to override transport options with `device_args` at the group or radio level, which can be done using the [BVI Editor](../../introduction/apps/bvi-editor.md).
 
-The frozen bundle points `UHD_IMAGES_DIR` at its B2xx images. For radios that retain their own images, the backend reports firmware mismatches with [recovery instructions](../../devices/usrp.md#firmware-and-fpga-images). UHD discovers Ethernet radios over UDP and sizes transport frames for the link. B2xx radios use `num_recv_frames=1024` by default. Override transport options with `device_args` at the group or radio level.
-
-The backend reads back the achieved sample rate and tunes each channel before acquisition. Radios in one group must agree on the rate. The Monitor's **About your devices** dialog reports deviations the group can run with, such as a coerced rate or a pair spanning independently clocked radios.
+The backend reads back the achieved sample rate and tunes each channel before acquisition. Radios in one group must agree on the sample rate. The Monitor's **About your devices** dialog reports deviations the group can run with, such as a coerced rate or a pair spanning independently clocked radios.
 
 ## Configuration
 
@@ -18,13 +16,15 @@ The backend reads back the achieved sample rate and tunes each channel before ac
 | Radio | Physical channels, gains, IFs, antennas, subdevice specifications, and clock sources. A value under `hardware` overrides an inherited group value for the same radio setting. |
 | Per channel | A scalar applies to every enabled channel. A list must match the enabled channels in local order. |
 
-Settings left out use family defaults (B210 defaults for unknown families). With one radio, you can omit `hardware` and use `device_name` or the group ID. Set `if_filter_bw` in the radio entry if you want it applied during initialization. [All USRP keys and defaults](../../reference/bvi-schema.md#usrp-radios-usrp)
+Settings left out use defaults corresponding to the radio family type. With one radio, you can omit `hardware` and use `device_name` or the group ID.
 
 ## Channel addressing and MIMO
 
-Both radios can have a local Tx 0, so `channel_map` uses group-wide indices. Number the radios in `hardware` order, then the channels in `tx_channels` and `rx_channels` order, starting at zero for each direction. Plot labels like `Tx1Rx1` count from one within the measurement set.
+Suppose you have two radios in a group. Now, both radios can have a local Tx 0, so we get around it by creating a `channel_map` that assigns indices group-wide, following the hardware ordering in your `.bvi` file followed by channels in `tx_channels` and `rx_channels` order, starting at zero for each direction. Using this, we get data source labels like `Tx1Rx1`. An example is below -
 
 --8<-- "includes/diagrams/channel-map.html"
+
+There are 3 types of layouts supported within a group -
 
 | Layout | Pairs emitted |
 | --- | --- |
@@ -32,7 +32,10 @@ Both radios can have a local Tx 0, so `channel_map` uses group-wide indices. Num
 | `hybrid_mimo` | The cross product of `mimo.tx_global` and `mimo.rx_global`. |
 | `custom` | Exactly the pairs in `pairs`. Each pair may have a label. |
 
-The automatic layouts exclude DPIC inject transmitters and receivers sharing their physical channel. Custom layouts keep the pairs you explicitly list. See the [two-radio configuration](../../guide/examples.md#44-mimo-with-two-b210s) and the [DPIC example](#direct-path-interference-cancellation-dpic).
+These layouts can be manually edited in editor or monitor for convenience.
+
+!!! tip "Direct Path Cancellation"
+    The automatic layouts exclude DPIC inject transmitters and receivers sharing their physical channel. Custom layouts keep the pairs you explicitly list. See the [two-radio configuration](../../introduction/guide/examples.md#44-mimo-with-two-b210s) and the [DPIC example](#direct-path-interference-cancellation-dpic) for how to set those up.
 
 ## Radio waveforms and demodulation
 
@@ -76,9 +79,7 @@ CDMA has a waveform generator but no receive demodulator. The backend rejects th
 
 ### What is streamed and recorded
 
-With `"components": ["amplitude", "phase"]`, the Monitor receives adjacent rows such as `Tx1Rx1` and `Tx1Rx1_Phase`. By default, it receives amplitude only while the writer stores a paired amplitude and phase record. Set `save_both_components: false` to save only streamed components. With `save_iq: true`, the slots carry I and Q, and the `_Phase` label denotes Q.
-
-After downconversion, the worker subtracts the programmed static Tx phase. The frequency ramp has already been removed at that point. The recorded rate is the achieved sample rate divided by `save_downsample_factor`. The display path applies `display_downsample_factor` on top of that. [Streaming and recording](../streaming.md)
+With `"components": ["amplitude", "phase"]`, the Monitor receives adjacent rows such as `Tx1Rx1` and `Tx1Rx1_Phase`. By default, it receives amplitude only while the writer stores a paired amplitude and phase record. Set `save_both_components: false` to save only streamed components. With `save_iq: true`, the slots carry I and Q, and the `_Phase` label denotes Q. After down-conversion, the worker subtracts the programmed static Tx phase. The recorded rate is the achieved sample rate divided by `save_downsample_factor`. The display path applies `display_downsample_factor` on top of that. For more, refer to [streaming and recording](../../data-flow/streaming.md)
 
 ## Calibration
 
@@ -141,7 +142,7 @@ Balance adjusts measurement Tx and Rx gains together in 1 dB steps, then sweeps 
 
 Each point waits for samples captured after the setting change and scores the normalized mean baseband magnitude. That metric still works under `save_iq`, where the first component alone is signed. The balancer measures the null depth at the original gain before it adjusts the gain again.
 
-By default, different radios balance in parallel while loops on one radio run in sequence. Each radio divides its `time_budget_s` among its own loops. Set `parallel_devices: false` for radios that cannot be adjusted independently. If time runs out, the backend retains the best measured point and logs a `truncated` result. See [all USRP keys](../../reference/bvi-schema.md#usrp-radios-usrp) for the other sweep and gain settings.
+By default, different radios balance in parallel while loops on one radio run in sequence. Each radio divides its `time_budget_s` among its own loops. Set `parallel_devices: false` for radios that cannot be adjusted independently. If time runs out, the backend retains the best measured point and logs a `truncated` result. See [all USRP keys](../../protocol/experiment-schema.md#key-reference-usrp) for the other sweep and gain settings.
 
 ??? note "Sweep timing and diagnostics"
 

@@ -19,7 +19,7 @@ Keys predating the unit-suffix rule carry their unit in the documentation instea
 `sample_rate`, `carrier_freq`, `if_freq`, `if_filter_bw` (Hz) and `tx_gain`,
 `rx_gain` (dB).
 
-Declare each key in `KNOWN_KEYS` for validation and in the [.bvi schema](../reference/bvi-schema.md) for its kind, default and help. The schema test checks that they agree. When renaming a pre-release key, update the class, schema, labels, examples and docs together. Display labels live in `datatypes/configuration/labels.py`.
+Declare each key in `KNOWN_KEYS` for validation and in the [.bvi schema](experiment-schema.md) for its kind, default and help. The schema test checks that they agree. When renaming a pre-release key, update the class, schema, labels, examples and docs together. Display labels live in `datatypes/configuration/labels.py`.
 
 ## Device groups, sources and channels
 
@@ -51,7 +51,7 @@ On a single USRP with the first transmitter and receiver enabled, configure the 
 `.bvr` header and trailer keys follow the configuration rules, with absolute times
 suffixed by their epoch and offsets by their unit: `t0_unix`, `t0_utc`,
 `t_offset_us`, `t_end_offset_us`, `first_sample_unix`. `fs` is a save rate in Hz.
-See [the .bvr format](../reference/bvr-format.md).
+See [the .bvr format](bvr-format.md).
 
 ## Code
 
@@ -90,7 +90,7 @@ Catch and report the errors a driver or I/O call documents. Use context managers
 The base `Backend` implements shared behavior, including status reporting,
 logging, lifecycle messages, save/display workers and bounded queues. Subclasses
 provide device-specific initialization, source definitions and the status
-description returned by `describe()`. See [Adding a device backend](backend/adding-a-backend.md).
+description returned by `describe()`. See [Adding a device backend](../architecture/backend/adding-a-backend.md).
 
 ### Tests
 

@@ -157,24 +157,24 @@ markdown_extensions:
 nav:
   - Introduction:
     - index.md
-    - Installation: installation.md
+    - Installation: introduction/installation.md
     - User Guide:
-      - Getting Started: guide/getting-started.md
-      - Designing an Experiment: guide/bvi-files.md
-      - Example Configurations: guide/examples.md
-      - Troubleshooting: home/troubleshooting.md
+      - Getting Started: introduction/guide/getting-started.md
+      - Designing an Experiment: introduction/guide/bvi-files.md
+      - Example Configurations: introduction/guide/examples.md
+      - Troubleshooting: introduction/guide/troubleshooting.md
     - Apps:
-      - Monitor: apps/monitor.md
-      - BVI Editor: apps/bvi-editor.md
-      - Configurator: apps/configurator.md
-      - Viewer: apps/viewer.md
-      - Remote Recordings: apps/remote.md
+      - Monitor: introduction/apps/monitor.md
+      - BVI Editor: introduction/apps/bvi-editor.md
+      - Configurator: introduction/apps/configurator.md
+      - Viewer: introduction/apps/viewer.md
+      - Remote Recordings: introduction/apps/remote.md
     - Supported Devices:
-      - devices/index.md
-      - Ettus USRP: devices/usrp.md
-      - BIOPAC MP: devices/biopac.md
-      - Microphone: devices/microphone.md
-    - License: home/license.md
+      - introduction/devices/index.md
+      - Ettus USRP: introduction/devices/usrp.md
+      - BIOPAC MP: introduction/devices/biopac.md
+      - Microphone: introduction/devices/microphone.md
+    - License: introduction/license.md
   - Architecture:
     - Components and Extensibility: architecture/components.md
     - Application Lifetimes: architecture/launching.md
@@ -186,15 +186,15 @@ nav:
       - BIOPAC Instruments: architecture/backend/biopac.md
       - Microphone Inputs: architecture/backend/microphone.md
   - Protocol:
-    - Naming, Units and Source Identity: architecture/conventions.md
-    - Configuration Schema and Validation: reference/bvi-schema.md
-    - TCP Messages and Framing: reference/protocol.md
-    - Recording File Format (.bvr): reference/bvr-format.md
+    - Naming, Units and Source Identity: protocol/conventions.md
+    - Experiment Schema: protocol/experiment-schema.md
+    - TCP Messages and Framing: protocol/protocol.md
+    - Recording File Format (.bvr): protocol/bvr-format.md
   - Data Flow:
     - data-flow/index.md
     - Client–Server Control: data-flow/control.md
     - Interprocess Communication: data-flow/ipc.md
-    - Streaming and Recording: architecture/streaming.md
+    - Streaming and Recording: data-flow/streaming.md
   - Guarantees:
     - Integrity: guarantees/integrity.md
     - Synchronicity: guarantees/synchronicity.md

@@ -10,4 +10,4 @@ Press **Start** and the Monitor sends a TCP command to the server, even when bot
 
 ## Follow a sample
 
-For example, a USRP sampling at 1 MHz with a save divisor of 100 records at 10 kHz. An additional display divisor of 10 brings each display row to 1 kHz. Several Monitors can choose different plots from that stream. [Streaming and recording](../architecture/streaming.md)
+For example, a USRP sampling at 1 MHz with a save divisor of 100 records at 10 kHz. An additional display divisor of 10 brings each display row to 1 kHz. Several Monitors can choose different plots from that stream. [Streaming and recording](streaming.md)

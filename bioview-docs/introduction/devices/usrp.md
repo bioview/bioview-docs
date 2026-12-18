@@ -59,7 +59,7 @@ This makes four radar sources, `Tx1Rx1`, `Tx2Rx1`, `Tx1Rx2` and `Tx2Rx2`, plus `
 | `display_downsample_factor` | Plots thin the recorded rate by this again. Does not affect the file. | 10 (1 kHz) |
 | `components` | What each pair plots: `["amplitude"]` or `["amplitude", "phase"]`. | amplitude |
 | `clock`, `pps` | `"internal"`, `"external"` or `"gpsdo"` reference. | internal |
-| `channel_map` | Which pairs are measured. See [Channel addressing and MIMO](../architecture/backend/usrp.md#channel-addressing-and-mimo). | every Tx with every Rx |
+| `channel_map` | Which pairs are measured. See [Channel addressing and MIMO](../../architecture/backend/usrp.md#channel-addressing-and-mimo). | every Tx with every Rx |
 
 ### Per-radio settings (under `hardware`)
 
@@ -78,7 +78,7 @@ A single number instead of a list applies to every channel.
 
 The [BVI Editor](../apps/bvi-editor.md) shows every other setting (filters,
 calibration pulses, DPIC tuning) with explanations. The full list is in the
-[configuration reference](../reference/bvi-schema.md#usrp-radios-usrp).
+[configuration reference](../../protocol/experiment-schema.md#key-reference-usrp).
 
 ### Gain and frequency limits
 

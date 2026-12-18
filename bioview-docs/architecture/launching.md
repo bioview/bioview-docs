@@ -18,7 +18,7 @@ bioview-server-app
 bioview-server
 ```
 
-Use `bioview-server-app` if you want a window with controls for the server, or `bioview-server` to run it directly in a terminal. See [Remote Recordings](../apps/remote.md) if the instruments are on another computer. The latter is useful for headless deployments such as Raspberry PIs, etc. All clients are run using a launcher which, at first, probes the local control port to identify the server and its display port. If nothing replies, the launcher starts a headless server and probes again.
+Use `bioview-server-app` if you want a window with controls for the server, or `bioview-server` to run it directly in a terminal. See [Remote Recordings](../introduction/apps/remote.md) if the instruments are on another computer. The latter is useful for headless deployments such as Raspberry PIs, etc. All clients are run using a launcher which, at first, probes the local control port to identify the server and its display port. If nothing replies, the launcher starts a headless server and probes again.
 
 --8<-- "includes/launch-lifetime.html"
 

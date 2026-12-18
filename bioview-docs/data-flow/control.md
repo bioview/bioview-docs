@@ -20,4 +20,4 @@ The reply to `START_STREAMING` waits for the groups to start. If you asked to re
 
 At `STOP_STREAMING`, the server fixes an end time, gives the save stream a bounded wait to reach it, then pauses the groups and closes the file. The next run can use the same display connection.
 
-For what travels inside the server, see [IPC](ipc.md). For the TCP fields and timeouts, see [TCP messages and framing](../reference/protocol.md).
+For what travels inside the server, see [IPC](ipc.md). For the TCP fields and timeouts, see [TCP messages and framing](../protocol/protocol.md).

@@ -12,14 +12,16 @@ On Windows, use `.venv\Scripts\python` and `.venv\Scripts\mkdocs`. Open the loca
 
 ## Editing the guides and references
 
-Researchers use `guide/` to set up instruments and run studies. The pages in `architecture/` and `reference/` describe the implementation. Check names, rates and file formats against the corresponding modules in the BioView source tree. The banner identifies the documented application version from `extra.bioview_version` in `mkdocs.yml`.
+Researchers use `introduction/guide/` to set up instruments and run studies. The pages in `architecture/` and `protocol/` describe the implementation. Check names, rates and file formats against the corresponding modules in the BioView source tree. The banner identifies the documented application version from `extra.bioview_version` in `mkdocs.yml`.
 
 - **Example configurations** in `bioview-docs/examples/*.bvi` are downloadable and
-  embedded into `guide/examples.md` with snippets (`--8<--`), so the page and the
+  embedded into `introduction/guide/examples.md` with snippets (`--8<--`), so the page and the
   download cannot differ.
-- **The key tables** in `reference/bvi-schema.md` ("Every key") are generated
-  from `bioview.datatypes.configuration.schema` by `tools/schema_docs.py` in the
-  `bioview` repository; regenerate them when keys change.
+- **Key Reference** in `protocol/experiment-schema.md` uses the generated snippet
+  `includes/key-reference.txt`. From the docs checkout, run
+  `../bioview/.venv/bin/python tools/key_reference.py` with BioView installed
+  in that environment. It uses the sibling repository's schema generator and
+  renders one tab per registered block.
 
 ## Documentation figures
 

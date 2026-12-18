@@ -20,4 +20,4 @@ See [Designing an Experiment](bvi-files.md) to put these choices into a `.bvi` f
 
 ## Data Acquisition
 
-Once you're done with making the configuration file, you can start a study by simply double-clicking on a ```.bvi``` file which opens a monitor with all the variables in UI loaded from your configuration. Detailed instructions on using the monitor are [found here](/apps/monitor). After you're done with studies, collected data can be viewed (and post-processed) using the [BioView viewer](/apps/viewer).
+Once you're done with making the configuration file, you can start a study by simply double-clicking on a ```.bvi``` file which opens a monitor with all the variables in UI loaded from your configuration. Detailed instructions on using the monitor are [found here](../apps/monitor.md). After you're done with studies, collected data can be viewed (and post-processed) using the [BioView viewer](../apps/viewer.md).

@@ -61,7 +61,7 @@ The [BIOPAC guide](../devices/biopac.md) covers setup and device codes.
 
 The installers include UHD. When running from source, check that UHD 4.11's
 Python bindings are installed in the same environment as BioView. See
-[setting up BioView from source](../contributing/contribution-guidelines.md#setting-up).
+[setting up BioView from source](../../contributing/contribution-guidelines.md#setting-up).
 
 ### USRP device not found
 
@@ -100,7 +100,7 @@ Start with the queue named in the log. A dropped display chunk may only affect w
 | Save queue | Disk activity, the destination drive, and recorder load | Missing saved chunks appear as gaps in the recording. |
 | Display or shared data queue | Network throughput and display load | Live plots lose chunks; a display-only drop does not remove saved samples. |
 
-If the plots are falling behind, try fewer plots, a shorter display window or a lower USRP display rate. If the save queue keeps dropping data, check the sustained write speed of the destination and the rate you're trying to record. [Streaming and recording](../architecture/streaming.md)
+If the plots are falling behind, try fewer plots, a shorter display window or a lower USRP display rate. If the save queue keeps dropping data, check the sustained write speed of the destination and the rate you're trying to record. [Streaming and recording](../../data-flow/streaming.md)
 
 ### High CPU utilization
 
@@ -126,7 +126,7 @@ by name in the `.bvi`, then preview the signal before recording. See
 For a USRP, check whether the spikes line up with receive-buffer boundaries or
 with a loss warning. Small buffers can make filtering edge effects visible;
 review `num_recv_frames` in `device_args` and the
-[USRP backend notes](../architecture/backend/usrp.md). A spike alone does not establish the cause.
+[USRP backend notes](../../architecture/backend/usrp.md). A spike alone does not establish the cause.
 
 ## Performance considerations
 

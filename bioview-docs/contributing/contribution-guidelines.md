@@ -64,14 +64,14 @@ installer/             # installers for all three platforms, driven by build.tom
 ```
 
 [Components and extensibility](../architecture/components.md) explains how these fit together, and
-[Conventions and naming](../architecture/conventions.md) the naming rules.
+[Conventions and naming](../protocol/conventions.md) the naming rules.
 
 ## Code rules
 
 Write code you can walk another researcher through. When someone opens your change in review, they should be able to follow the device setup, what can fail and how the run gets cleaned up. This is because small changes with clear reasons are so much more easier to review and work with -
 
 * **Comments say what the code cannot**, in at most two lines: why a lock is not taken, why a copy is unconditional. Please restrict your verbosity to the docs website (this one!) and keep docstrings compact, typically about one line each.
-* *Variable names should be meaningful**, and include units where they apply (`per_line_duration`, `time_budget_s`), as described in [Conventions](../architecture/conventions.md).
+* *Variable names should be meaningful**, and include units where they apply (`per_line_duration`, `time_budget_s`), as described in [Conventions](../protocol/conventions.md).
 * **Common behavior should be in super-classes**, including logging and status messages. That said, do not make changes to super classes if only one subclass needs it and there is no rationale for others to need it.
 * **Avoid monkeypatching your code**, this is especially important given AI code.
 * **Minimize redundant code,** especially important with AI.

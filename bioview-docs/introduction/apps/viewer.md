@@ -1,6 +1,6 @@
 # Viewer
 
-![BioView Viewer displaying recorded traces and the inspector](../assets/viewer-showcase.svg)
+![BioView Viewer displaying recorded traces and the inspector](../../assets/viewer-showcase.svg)
 
 Once you've collected a recording, you might want to see if the collected data is proper and not corrupted. What you can do is open it in the Viewer and see what happened. This will also show you marked events and annotations, allowing you to jump straight to it. You can choose what signals to plot side by side, and a bunch of pre-processing methods are available to modify the data. As a bonus, you can even export processed data to a separate file which massively reduces the need to do costly processing in tools like MATLAB.
 
@@ -23,13 +23,13 @@ The Viewer uses the recorded sample index to place each chunk on the device's ti
 
 ## Clock drift
 
-The Viewer draws each device from its first sample at its nominal rate. It compares the saved chunk timestamps with sample counts to estimate clock drift. The notes report drift in parts per million and how early or late the last samples appear when the difference exceeds 1 ms and is larger than the timestamp scatter. See [Synchronicity](../guarantees/synchronicity.md#check-alignment) for more details.
+The Viewer draws each device from its first sample at its nominal rate. It compares the saved chunk timestamps with sample counts to estimate clock drift. The notes report drift in parts per million and how early or late the last samples appear when the difference exceeds 1 ms and is larger than the timestamp scatter. See [Synchronicity](../../guarantees/synchronicity.md#check-alignment) for more details.
 
 ## Saving and exporting
 
 | Command | What it writes |
 | --- | --- |
-| **Save processed** | A new [processed recording](../reference/bvr-format.md#processed-recordings), `<name>_Processed.bvr`, beside the original. The chain runs on all channels, and the file keeps the original gaps and records the chain and source file. Devices with incompatible settings are copied unprocessed and listed after saving. |
+| **Save processed** | A new [processed recording](../../protocol/bvr-format.md#processed-recordings), `<name>_Processed.bvr`, beside the original. The chain runs on all channels, and the file keeps the original gaps and records the chain and source file. Devices with incompatible settings are copied unprocessed and listed after saving. |
 | **Export CSV** | The plotted channels, as a time column and a value column per channel, for the visible window or the whole recording. |
 
 ## Measuring

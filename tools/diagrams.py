@@ -134,16 +134,16 @@ instruments = (
     + line(40, 39, 40, 30, "bv-control")
     + line(69, 39, 69, 30, "bv-control")
     + '<circle cx="44" cy="48" r="2" fill="currentColor"/>'
-    + text(91, 53, "USRP radio", "bv-svg-heading")
+    + text(91, 53, "Instrument A", "bv-svg-heading")
     + rect(248, 18, 184, 58, "bv-svg-soft", 7)
     + rect(261, 37, 39, 21, "", 3)
     + '<polyline class="bv-control" points="265,48 274,48 278,42 282,53 287,46 296,46"/>'
-    + text(314, 53, "BIOPAC", "bv-svg-heading")
+    + text(314, 53, "Instrument B", "bv-svg-heading")
     + rect(474, 18, 184, 58, "bv-svg-soft", 7)
     + rect(496, 31, 12, 22, "", 6)
     + '<path d="M491 44v3a11 11 0 0 0 22 0v-3m-11 14v7m-7 0h14" '
     'fill="none" stroke="currentColor" stroke-width="2"/>'
-    + text(528, 53, "Microphone", "bv-svg-heading")
+    + text(528, 53, "Instrument C", "bv-svg-heading")
 )
 acquisition_pc = (
     line(114, 76, 114, 107, "bv-save")
@@ -163,57 +163,62 @@ figure(
     "Instruments connected to the acquisition computer",
     svg(
         680, 220,
-        "A USRP radio, a BIOPAC unit and a microphone feed samples into a mini PC "
-        "running the BioView acquisition server.",
+        "Three instruments connect to a computer running the acquisition server. "
+        "The server acquires samples through the instruments' backends.",
         instruments + acquisition_pc,
     ),
-    "The server collects samples from the attached instruments and writes the .bvr recording.",
+    "Each configured group runs through its own backend process. The server gathers "
+    "their save streams into one .bvr on the acquisition computer.",
 )
 
-live_monitor = (
-    rect(248, 18, 410, 203, "bv-svg-soft", 9)
-    + text(263, 43, "BioView Monitor", "bv-svg-heading")
-    + rect(411, 26, 84, 24, "", 4)
-    + text(453, 43, "Initialize", "bv-svg-small", "middle")
-    + rect(501, 26, 65, 24, "bv-svg-display", 4)
-    + text(534, 43, "Start", "bv-svg-small", "middle")
-    + rect(572, 26, 64, 24, "", 4)
-    + text(604, 43, "Stop", "bv-svg-small", "middle")
-    + rect(263, 63, 119, 142, "", 4)
-    + text(274, 85, "Plot sources", "bv-svg-small")
-    + text(274, 110, "✓  RF", "bv-svg-small")
-    + text(274, 135, "✓  ECG", "bv-svg-small")
-    + rect(394, 63, 246, 66, "", 4)
-    + text(406, 83, "RF amplitude", "bv-svg-small")
-    + '<polyline class="bv-control" points="406,109 419,104 433,106 448,98 461,100 '
-    '475,112 488,108 502,110 515,101 529,96 542,104 556,112 570,109 583,100 '
-    '597,98 611,108 626,105"/>'
-    + rect(394, 139, 246, 66, "", 4)
-    + text(406, 159, "ECG", "bv-svg-small")
-    + '<polyline class="bv-display" points="406,188 428,188 434,182 439,187 448,187 '
-    '453,171 458,194 464,187 481,187 489,181 497,187 522,187 528,182 535,187 '
-    '549,187 554,170 560,194 565,187 582,187 591,181 600,187 626,187"/>'
-    + line(453, 221, 453, 242, "bv-control")
-    + line(409, 242, 497, 242, "bv-control")
+client_endpoints = (
+    rect(8, 8, 159, 249, "bv-svg-soft")
+    + text(87, 34, "Acquisition server", "bv-svg-heading", "middle")
+    + block(19, 64, 137, "Control", "Device state", "")
+    + block(19, 171, 137, "Data sender", "Sample frames", "")
+    + rect(291, 8, 191, 249, "bv-svg-soft")
+    + text(386, 34, "Acquisition client", "bv-svg-heading", "middle")
+    + block(302, 64, 169, "Client", "Discovery and control", "")
+    + block(302, 171, 169, "DataStreamer", "Read and decode", "bv-svg-display")
+    + rect(568, 8, 166, 249, "bv-svg-soft")
+    + text(651, 34, "Monitor", "bv-svg-heading", "middle")
+    + rect(579, 64, 144, 61, "", 5)
+    + text(651, 89, "Controls", "bv-svg-heading", "middle")
+    + text(651, 110, "Initialize · Start · Stop", "bv-svg-small", "middle")
+    + rect(579, 171, 144, 73, "", 5)
+    + text(592, 194, "Live plots", "bv-svg-heading")
+    + line(592, 232, 710, 232)
+    + '<polyline class="bv-display" points="592,220 603,220 611,215 618,220 '
+    '629,220 638,203 647,228 657,220 670,220 677,214 685,220 710,220"/>'
 )
-monitor_connection = (
-    rect(22, 98, 98, 36, "bv-svg-save", 6)
-    + text(71, 121, "Server", "bv-svg-heading", "middle")
-    + arrow(120, 105, 244, 105, "bv-display")
-    + text(182, 91, "Display data", "bv-svg-small", "middle")
-    + arrow(244, 130, 123, 130, "bv-control")
-    + text(182, 152, "Commands", "bv-svg-small", "middle")
+client_connections = (
+    text(229, 58, "TCP 8998", "bv-svg-heading", "middle")
+    + text(229, 84, "Commands", "bv-svg-small", "middle")
+    + arrow(302, 94, 156, 94, "bv-control")
+    + arrow(156, 112, 302, 112, "bv-control")
+    + text(229, 134, "Replies and status", "bv-svg-small", "middle")
+    + arrow(579, 94, 471, 94, "bv-control")
+    + arrow(471, 112, 579, 112, "bv-control")
+    + text(229, 190, "TCP 8999", "bv-svg-heading", "middle")
+    + arrow(156, 209, 302, 209, "bv-display")
+    + text(525, 190, "Qt signal", "bv-svg-small", "middle")
+    + arrow(471, 209, 579, 209, "bv-display")
 )
 figure(
     "acquisition-client",
-    "The Monitor during acquisition",
+    "From Monitor controls to live plots",
     svg(
-        680, 255,
-        "The server streams display data to the Monitor, which shows live RF and ECG "
-        "traces. The Monitor sends acquisition commands back to the server.",
-        monitor_connection + live_monitor,
+        742, 265,
+        "The Monitor sends commands through Client to the acquisition server and "
+        "receives replies and status on the same TCP control connection, port 8998 "
+        "by default. The server sends display frames over a separate TCP connection, "
+        "port 8999 by default. DataStreamer decodes the frames and the client "
+        "forwards the samples and source labels to the Monitor through a Qt signal.",
+        client_endpoints + client_connections,
     ),
-    "The Monitor sends control commands and receives display samples over separate connections.",
+    "Top: commands travel to the server, and replies and status come back. "
+    "Bottom: the separate display socket carries frames to DataStreamer. "
+    "The client forwards decoded samples and source labels to the Monitor.",
 )
 
 # Example follows the two IF tones in the radio setup guide.

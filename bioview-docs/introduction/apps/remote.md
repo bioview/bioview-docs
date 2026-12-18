@@ -29,7 +29,7 @@ Leave the Server window open for the session. When the Monitor connects, you'll 
 * **Recordings are saved on the acquisition computer.** `save_dir` in your `.bvi`
   is a folder on that computer. If it does not exist there, the recording goes to
   the server's working folder and the Monitor's log names the file.
-* **An empty plot grid can still use network bandwidth.** The server sends the available display sources even when you leave their plots hidden. For a USRP, increase `display_downsample_factor` to send fewer display samples and keep the same saved rate. BIOPAC and microphone streams use different display rules. [Streaming and recording](../architecture/streaming.md)
+* **An empty plot grid can still use network bandwidth.** The server sends the available display sources even when you leave their plots hidden. For a USRP, increase `display_downsample_factor` to send fewer display samples and keep the same saved rate. BIOPAC and microphone streams use different display rules. [Streaming and recording](../../data-flow/streaming.md)
 * **Check where the participant will hear the instructions.** Media play on the computer running the Monitor, so choose its audio output in the study configuration.
 * Several Monitors (and a Configurator) can be connected to one server; they all
   see the same devices and the same stream.

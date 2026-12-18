@@ -2,7 +2,7 @@
 
 ![](https://imgs.xkcd.com/comics/data_error_2x.png)
 
-So as to avoid data errors *(and the potential catastrophic fallout)*, BioView tries to ensure data integrity by prepending and appending metadata sample records to `.bvr` recording files during experiment runs. Metadata also includes information on start/end times, target sample rates, measured sample rates, annotations, parameter changes, and more. For convenience, all metadata is easily viewable in [Viewer](/apps/viewer)
+So as to avoid data errors *(and the potential catastrophic fallout)*, BioView tries to ensure data integrity by prepending and appending metadata sample records to `.bvr` recording files during experiment runs. Metadata also includes information on start/end times, target sample rates, measured sample rates, annotations, parameter changes, and more. For convenience, all metadata is easily viewable in [Viewer](../introduction/apps/viewer.md)
 
 ## What survives a crash
 
@@ -29,4 +29,4 @@ with open_bvr("session.bvr") as run:
         print(note)
 ```
 
-The [recording format](../reference/bvr-format.md) describes the fields available with and without a trailer.
+The [recording format](../protocol/bvr-format.md) describes the fields available with and without a trailer.

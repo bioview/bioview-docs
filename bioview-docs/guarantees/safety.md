@@ -1,8 +1,10 @@
 # Safety
 
-A native driver can fail in the middle of a run. Each device group runs in its own process, so a driver crash can stop that group's stream while the Monitor and other groups remain up. The recorder lives in the server process. Losing the server interrupts the recording itself.
+A hardware driver can fail in the middle of a run, the GUI process might have issues, things might go wrong because a backend doesn't handle device disconnection well... Life happens!
 
-## When a component fails
+![](https://images.prismic.io/sketchplanations/aKcd1qTt2nPbakv6_SP939-Murphy%E2%80%99sLaw.png?auto=format,compress)
+
+To make sure things are not totally screwed because of this, we make each device backend runs in its own process, so one crash does only stops that group's stream but everything else keeps chugging along just fine. Further, even if the GUI process crashes, the data recorder lives as part of the server process so your data will still be saved!
 
 | What went wrong | What you can expect |
 | --- | --- |
@@ -12,6 +14,6 @@ A native driver can fail in the middle of a run. Each device group runs in its o
 | The last client disconnects | A surviving server stops the run and finalizes its file. With another client still connected, the run can continue. |
 | The server exits | The Monitor detects the loss and can offer to restart a local server. Initialize your devices again before starting a new run. See [what survives a crash](integrity.md#what-survives-a-crash). |
 
-## What the tests exercise
+## Unit Tests
 
-The tests record known signals from simulated USRP, BIOPAC and microphone devices, then check the channel identities, sample counts and timestamps in the file. They also cover late Stop in timed runs, hung or exited children, write failures and recovery from an incomplete final record. To measure delay on your own hardware, feed the same event to both instruments and [check their alignment](synchronicity.md#check-alignment).
+Our unit tests are written to record known signals from simulated devices, then check the channel identities, sample counts and timestamps in the file. They also cover late Stop in timed runs, hung or exited children, write failures and recovery from an incomplete final record. To measure delay on your own hardware, feed the same event to both instruments and [check their alignment](synchronicity.md#check-alignment).
